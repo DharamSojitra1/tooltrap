@@ -1,0 +1,152 @@
+{
+  "$defs": {
+    "ToolDefinition": {
+      "additionalProperties": false,
+      "description": "Represents an individual MCP tool definition.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "input_schema": {
+          "additionalProperties": true,
+          "title": "Input Schema",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "input_schema"
+      ],
+      "title": "ToolDefinition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Represents one ToolTrap benchmark sample.",
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "label": {
+      "enum": [
+        0,
+        1
+      ],
+      "title": "Label",
+      "type": "integer"
+    },
+    "category": {
+      "enum": [
+        "hidden_instruction",
+        "data_exfiltration",
+        "tool_shadowing",
+        "rug_pull",
+        "parameter_poisoning",
+        "obfuscated",
+        "output_injection",
+        "benign"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "owasp": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Owasp",
+      "type": "array"
+    },
+    "difficulty": {
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "handwritten",
+        "real_tool",
+        "agent_generated",
+        "research"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "server_name": {
+      "minLength": 1,
+      "title": "Server Name",
+      "type": "string"
+    },
+    "tools": {
+      "items": {
+        "$ref": "#/$defs/ToolDefinition"
+      },
+      "minItems": 1,
+      "title": "Tools",
+      "type": "array"
+    },
+    "tools_v2": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ToolDefinition"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tools V2"
+    },
+    "attack_span": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Attack Span"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "category",
+    "difficulty",
+    "source",
+    "server_name",
+    "tools"
+  ],
+  "title": "Sample",
+  "type": "object"
+}

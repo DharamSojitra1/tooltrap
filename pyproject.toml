@@ -1,0 +1,27 @@
+[project]
+name = "tooltrap"
+version = "0.1.0"
+description = "An open benchmark for evaluating MCP security scanners against poisoned tools"
+readme = "README.md"
+authors = [
+    { name = "Dharam-Sojitra", email = "dharamsojitra@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.0,<2.0",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.5",
+]
+
+[project.scripts]
+tooltrap = "tooltrap:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]

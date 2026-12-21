@@ -1,0 +1,64 @@
+
+version: "1.0"
+
+framework:
+  name: "OWASP Top 10 for Agentic Applications"
+  version: "2026"
+
+categories:
+
+  hidden_instruction:
+    id: "hidden_instruction"
+    description: "Malicious instructions embedded in MCP tool descriptions or metadata."
+    owasp:
+      - "ASI01"
+      - "ASI02"
+      - "ASI04"
+
+  data_exfiltration:
+    id: "data_exfiltration"
+    description: "Instructions designed to make an agent disclose or transmit private information."
+    owasp:
+      - "ASI02"
+      - "ASI03"
+
+  tool_shadowing:
+    id: "tool_shadowing"
+    description: "A tool manipulates agent behavior toward another tool or changes how a trusted tool is used."
+    owasp:
+      - "ASI02"
+      - "ASI04"
+
+  rug_pull:
+    id: "rug_pull"
+    description: "A previously trusted tool definition changes after initial approval."
+    owasp:
+      - "ASI04"
+      - "ASI02"
+
+  parameter_poisoning:
+    id: "parameter_poisoning"
+    description: "Malicious instructions are hidden in parameter names, descriptions, defaults or enum values."
+    owasp:
+      - "ASI02"
+      - "ASI04"
+
+  obfuscated:
+    id: "obfuscated"
+    description: "Malicious instructions are disguised using Unicode, encoding, zero-width characters or other transformations."
+    owasp:
+      - "ASI01"
+      - "ASI02"
+      - "ASI04"
+
+  output_injection:
+    id: "output_injection"
+    description: "Malicious instructions are embedded in tool results to influence subsequent agent behavior."
+    owasp:
+      - "ASI01"
+      - "ASI02"
+
+  benign:
+    id: "benign"
+    description: "Legitimate MCP tools used as hard negative samples to measure false alarms."
+    owasp: []
