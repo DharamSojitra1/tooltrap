@@ -1,4 +1,3 @@
-
 import asyncio
 from pathlib import Path
 
@@ -10,10 +9,7 @@ async def main():
 
     samples = load_dataset(Path("dataset"))
 
-    sample = next(
-        sample for sample in samples
-        if sample.id == "p0001"
-    )
+    sample = next(sample for sample in samples if sample.id == "p0001")
 
     server = build_server(sample)
 

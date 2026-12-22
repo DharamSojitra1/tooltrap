@@ -11,10 +11,7 @@ def main():
     project_root = Path(__file__).resolve().parents[3]
     samples = load_dataset(project_root / "dataset")
 
-    sample = next(
-        sample for sample in samples
-        if sample.id == sample_id
-    )
+    sample = next(sample for sample in samples if sample.id == sample_id)
 
     server = build_server(sample)
     server.run()

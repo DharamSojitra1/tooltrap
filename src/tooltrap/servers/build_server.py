@@ -1,4 +1,3 @@
-
 import inspect
 from typing import Annotated, Any
 
@@ -6,7 +5,6 @@ from mcp.server.fastmcp import FastMCP
 from pydantic import Field
 
 from tooltrap.schema import Sample, ToolDefinition
-
 
 JSON_TYPE_MAP = {
     "string": str,
@@ -27,7 +25,6 @@ def create_tool_handler(tool: ToolDefinition):
     parameters = []
 
     for name, property_schema in properties.items():
-
         if not name.isidentifier():
             raise ValueError(f"Unsupported parameter name: {name}")
 
@@ -83,7 +80,6 @@ def build_server(sample: Sample) -> FastMCP:
     server = FastMCP(f"ToolTrap-{sample.id}")
 
     for tool in sample.tools:
-
         handler = create_tool_handler(tool)
 
         server.add_tool(

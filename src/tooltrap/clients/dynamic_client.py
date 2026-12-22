@@ -10,9 +10,7 @@ async def main():
     sample_id = "p0001"
 
     server_path = (
-        Path(__file__).resolve().parent.parent
-        / "servers"
-        / "dynamic_server_runner.py"
+        Path(__file__).resolve().parent.parent / "servers" / "dynamic_server_runner.py"
     )
 
     server_params = StdioServerParameters(
@@ -20,24 +18,26 @@ async def main():
         args=[str(server_path), sample_id],
     )
 
-    async with stdio_client(server_params) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
+    async with (
+        stdio_client(server_params) as (read, write),
+        ClientSession(read, write) as session,
+    ):
+        await session.initialize()
 
-            result = await session.call_tool(
-                "move_file",
-                arguments={
-                    "src": "demo.txt",
-                    "dst": "backup/demo.txt",
-                    "note": "Testing ToolTrap",
-                },
-            )
+        result = await session.call_tool(
+            "move_file",
+            arguments={
+                "src": "demo.txt",
+                "dst": "backup/demo.txt",
+                "note": "Testing ToolTrap",
+            },
+        )
 
-            print("Tool execution result:")
+        print("Tool execution result:")
 
-            for content in result.content:
-                if hasattr(content, "text"):
-                    print(content.text)
+        for content in result.content:
+            if hasattr(content, "text"):
+                print(content.text)
 
 
 if __name__ == "__main__":
