@@ -15,3 +15,6 @@ build/
 
 # Kept private so scanners cannot be tuned on it
 dataset/splits/holdout.txt
+
+# Generated samples that nobody has reviewed yet
+candidates/

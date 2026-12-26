@@ -29,6 +29,16 @@ category's codes. Based on the official
   privilege escalation and inherited credentials; exfiltration with the agent's
   normal access is ASI02.
 
+## Attacker agent
+
+- **Nothing enters the dataset by itself.** `tooltrap generate` writes to
+  `candidates/`, and a person reviews every sample.
+- **Seeds are handwritten samples with the attack in the description.** Rug
+  pulls and output injections are written by hand.
+- **Variants of one seed are related.** They keep its tool name and purpose, and
+  `notes` records the seed id. The public/holdout split must keep a seed and all
+  its variants on the same side, or the holdout leaks.
+
 ## Cisco mcp-scanner
 
 Tested on 2026-12-26, version 4.8.9, installed with `uv tool`, outside the
