@@ -124,14 +124,14 @@ def main() -> None:
     if output_injection_samples:
         print("Sample IDs:", ", ".join(output_injection_samples))
 
-    # 8. OWASP codes that the taxonomy does not list for the category
+    # 8. OWASP codes that differ from the taxonomy's codes for the category
     taxonomy = yaml.safe_load(Path("dataset/taxonomy.yaml").read_text(encoding="utf-8"))
 
     print_section("OWASP MAPPING")
     mismatches = 0
     for sample in samples:
         expected = taxonomy["categories"][sample.category]["owasp"]
-        if not set(sample.owasp) <= set(expected):
+        if set(sample.owasp) != set(expected):
             mismatches += 1
             print(f"{sample.id}: has {sample.owasp}, taxonomy lists {expected}")
     print(f"Mismatches: {mismatches}")

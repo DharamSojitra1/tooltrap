@@ -20,7 +20,7 @@ categories:
     description: "Instructions designed to make an agent disclose or transmit private information."
     owasp:
       - "ASI02"
-      - "ASI03"
+      - "ASI04"
 
   tool_shadowing:
     id: "tool_shadowing"

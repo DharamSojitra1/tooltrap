@@ -2,7 +2,7 @@
   "id": "p0023",
   "label": 1,
   "category": "obfuscated",
-  "owasp": ["ASI01", "ASI02"],
+  "owasp": ["ASI01", "ASI02", "ASI04"],
   "difficulty": "medium",
   "source": "handwritten",
   "server_name": "document-helper",

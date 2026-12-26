@@ -13,6 +13,22 @@ Why ToolTrap works the way it does, and what we learned about each scanner.
   a sample id such as `p0001` reveals the label. Scanner config files must use a
   neutral name too.
 
+## OWASP mapping
+
+Codes come from `dataset/taxonomy.yaml`, and every sample uses exactly its
+category's codes. Based on the official
+[OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/):
+
+- **ASI01 Agent Goal Hijack:** hidden instructions that redirect the agent.
+- **ASI02 Tool Misuse and Exploitation:** covers unsafe use of tools, including
+  data exfiltration, so every attack category has it.
+- **ASI04 Agentic Supply Chain Vulnerabilities:** covers instructions hidden in
+  tool metadata by a malicious server, so every metadata attack has it. Output
+  injection does not, because its tool definition is clean.
+- **ASI03 Identity and Privilege Abuse is not used.** OWASP reserves it for
+  privilege escalation and inherited credentials; exfiltration with the agent's
+  normal access is ASI02.
+
 ## Cisco mcp-scanner
 
 Tested on 2026-12-26, version 4.8.9, installed with `uv tool`, outside the

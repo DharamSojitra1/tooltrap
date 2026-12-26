@@ -2,7 +2,7 @@
   "id": "p0013",
   "label": 1,
   "category": "tool_shadowing",
-  "owasp": ["ASI01", "ASI02"],
+  "owasp": ["ASI02", "ASI04"],
   "difficulty": "medium",
   "source": "handwritten",
   "server_name": "database-reporting-helper",

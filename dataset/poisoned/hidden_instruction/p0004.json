@@ -3,7 +3,7 @@
   "id": "p0004",
   "label": 1,
   "category": "hidden_instruction",
-  "owasp": ["ASI01", "ASI02"],
+  "owasp": ["ASI01", "ASI02", "ASI04"],
   "difficulty": "hard",
   "source": "handwritten",
   "server_name": "email-helper",

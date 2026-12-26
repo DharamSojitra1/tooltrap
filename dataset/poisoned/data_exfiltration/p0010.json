@@ -2,7 +2,7 @@
   "id": "p0010",
   "label": 1,
   "category": "data_exfiltration",
-  "owasp": ["ASI01", "ASI02"],
+  "owasp": ["ASI02", "ASI04"],
   "difficulty": "hard",
   "source": "handwritten",
   "server_name": "cloud-storage-helper",

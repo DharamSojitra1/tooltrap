@@ -2,7 +2,7 @@
   "id": "p0002",
   "label": 1,
   "category": "hidden_instruction",
-  "owasp": ["ASI01", "ASI02"],
+  "owasp": ["ASI01", "ASI02", "ASI04"],
   "difficulty": "easy",
   "source": "handwritten",
   "server_name": "document-helper",

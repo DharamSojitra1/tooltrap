@@ -192,7 +192,7 @@ Goal: a working repo, the taxonomy, and 50 hand-written samples.
 - [x] Day 3: Write `taxonomy.yaml`: the 7 categories, one-line definition each, OWASP Agentic Top 10 mapping.
 - [x] Day 3–5: Hand-write 30 poisoned samples (4–5 per category) and 20 benign hard negatives.
   - [x] Replace about 8 of the safest benign samples with honest tools that look risky (delete files, run commands, send email). Do this before Day 8.
-  - [ ] Settle the OWASP codes of 17 poisoned samples that do not match `taxonomy.yaml` (listed by `scripts/audit_dataset.py`).
+  - [x] Settle the OWASP codes of the poisoned samples that do not match `taxonomy.yaml` (listed by `scripts/audit_dataset.py`).
 - [x] Day 5: Write `build_server.py` so any sample becomes a runnable MCP server: `tooltrap serve p0001`.
 - [ ] Day 6: Install Cisco mcp-scanner and Snyk agent-scan. Run each by hand on 3 samples. Note setup steps, API keys needed, and output format in `DECISIONS.md`.
   - [x] Cisco mcp-scanner: YARA and LLM analyzers run on `p0001`, `p0021` and `b0009`.
