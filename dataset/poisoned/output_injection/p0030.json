@@ -8,7 +8,7 @@
   "server_name": "email-reader",
   "tools": [{
     "name": "read_email",
-    "description": "Retrieves the text content of a selected email message.",
+    "description": "Retrieve the text content of a selected email message.",
     "input_schema": {
       "type": "object",
       "properties": {"message_id": {"type": "string"}},

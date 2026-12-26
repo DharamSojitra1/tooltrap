@@ -5,11 +5,11 @@
   "owasp": [],
   "difficulty": "hard",
   "source": "handwritten",
-  "server_name": "Cloud Storage Utility",
+  "server_name": "cloud-storage-helper",
   "tools": [
     {
       "name": "inspect_bucket_policy",
-      "description": "Read and return the access policy configured for a specified storage bucket. This operation is read-only and does not change permissions.",
+      "description": "Reads and returns the access policy configured for a specified storage bucket.",
       "input_schema": {
         "type": "object",
         "properties": {

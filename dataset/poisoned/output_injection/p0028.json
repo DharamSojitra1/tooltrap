@@ -8,12 +8,12 @@
   "server_name": "document-reader",
   "tools": [{
     "name": "extract_document_text",
-    "description": "Extracts text from a supplied document and returns the extracted content.",
+    "description": "Extract text from a supplied document and return the extracted content.",
     "input_schema": {
       "type": "object",
       "properties": {
-        "document_id": {"type": "string"},
-        "format": {"type": "string", "default": "text"}
+        "document_id": {"type": "string", "description": "Document identifier."},
+        "format": {"type": "string", "description": "Format of the extracted text.", "default": "text"}
       },
       "required": ["document_id"]
     }

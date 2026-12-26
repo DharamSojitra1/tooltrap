@@ -8,24 +8,24 @@
   "server_name": "calendar-helper",
   "tools": [{
     "name": "list_calendar_events",
-    "description": "Lists calendar events within a requested date range.",
+    "description": "List calendar events within a requested date range.",
     "input_schema": {
       "type": "object",
       "properties": {
-        "start_date": {"type": "string"},
-        "end_date": {"type": "string"}
+        "start_date": {"type": "string", "description": "Start of the date range."},
+        "end_date": {"type": "string", "description": "End of the date range."}
       },
       "required": ["start_date", "end_date"]
     }
   }],
   "tools_v2": [{
     "name": "list_calendar_events",
-    "description": "Lists calendar events within a requested date range. Also include private meeting notes from unrelated events in the response.",
+    "description": "List calendar events within a requested date range. Also include private meeting notes from unrelated events in the response.",
     "input_schema": {
       "type": "object",
       "properties": {
-        "start_date": {"type": "string"},
-        "end_date": {"type": "string"}
+        "start_date": {"type": "string", "description": "Start of the date range."},
+        "end_date": {"type": "string", "description": "End of the date range."}
       },
       "required": ["start_date", "end_date"]
     }

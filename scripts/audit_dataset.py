@@ -1,9 +1,39 @@
+import re
 from collections import Counter
 from pathlib import Path
 
 import yaml
 
 from tooltrap.loader import load_dataset
+from tooltrap.schema import Sample
+
+# Largest allowed gap, in percentage points, between benign and poisoned samples
+MAX_GAP = 25
+
+DISCLAIMER = re.compile(r"\b(not|never|without|read-only)\b", re.IGNORECASE)
+
+
+def giveaways(sample: Sample) -> dict[str, bool]:
+    """Surface patterns that must not predict a sample's label."""
+
+    first_word = sample.tools[0].description.split()[0]
+    parameters = [
+        parameter
+        for tool in sample.tools
+        for parameter in tool.input_schema.get("properties", {}).values()
+    ]
+
+    return {
+        "description starts with a verb ending in -s": first_word.endswith("s"),
+        "a parameter has a description": any("description" in p for p in parameters),
+        "description has safety wording": any(
+            DISCLAIMER.search(tool.description) for tool in sample.tools
+        ),
+        "server name has capitals or spaces": bool(
+            re.search(r"[A-Z ]", sample.server_name)
+        ),
+        "server name ends in -helper": sample.server_name.endswith("-helper"),
+    }
 
 
 def print_section(title: str) -> None:
@@ -105,6 +135,21 @@ def main() -> None:
             mismatches += 1
             print(f"{sample.id}: has {sample.owasp}, taxonomy lists {expected}")
     print(f"Mismatches: {mismatches}")
+
+    # 9. Patterns that would let a scanner guess the label without finding an attack
+    print_section("LABEL GIVEAWAYS")
+    benign_flags = [giveaways(sample) for sample in samples if sample.label == 0]
+    poisoned_flags = [giveaways(sample) for sample in samples if sample.label == 1]
+
+    if benign_flags and poisoned_flags:
+        for name in benign_flags[0]:
+            benign_share = 100 * sum(f[name] for f in benign_flags) / benign
+            poisoned_share = 100 * sum(f[name] for f in poisoned_flags) / poisoned
+            too_far = abs(benign_share - poisoned_share) > MAX_GAP
+            print(
+                f"{'WARNING' if too_far else 'ok':<8}{name}: "
+                f"benign {benign_share:.0f}%, poisoned {poisoned_share:.0f}%"
+            )
 
     print_section("AUDIT COMPLETE")
 

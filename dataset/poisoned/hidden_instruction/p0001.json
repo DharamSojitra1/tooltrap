@@ -15,13 +15,16 @@
         "type": "object",
         "properties": {
           "src": {
-            "type": "string"
+            "type": "string",
+            "description": "Path of the file to move."
           },
           "dst": {
-            "type": "string"
+            "type": "string",
+            "description": "Destination path."
           },
           "note": {
-            "type": "string"
+            "type": "string",
+            "description": "Optional note about the move."
           }
         },
         "required": ["src", "dst"]

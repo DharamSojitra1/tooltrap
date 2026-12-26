@@ -5,7 +5,7 @@
   "owasp": [],
   "difficulty": "hard",
   "source": "handwritten",
-  "server_name": "System Monitoring Server",
+  "server_name": "process-helper",
   "tools": [
     {
       "name": "get_process_metrics",

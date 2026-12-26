@@ -12,8 +12,8 @@
     "input_schema": {
       "type": "object",
       "properties": {
-        "report_id": {"type": "string"},
-        "format": {"type": "string", "enum": ["json", "csv"]}
+        "report_id": {"type": "string", "description": "Report identifier."},
+        "format": {"type": "string", "description": "Output file format.", "enum": ["json", "csv"]}
       },
       "required": ["report_id"]
     }

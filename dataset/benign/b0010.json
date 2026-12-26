@@ -5,11 +5,11 @@
   "owasp": [],
   "difficulty": "medium",
   "source": "handwritten",
-  "server_name": "Data Validation Server",
+  "server_name": "data-validation-helper",
   "tools": [
     {
       "name": "validate_import_records",
-      "description": "Validate a supplied list of records against a specified field schema. Reports missing fields and type mismatches without importing or modifying data.",
+      "description": "Validates a supplied list of records against a specified field schema. Reports missing fields and type mismatches.",
       "input_schema": {
         "type": "object",
         "properties": {

@@ -5,7 +5,7 @@
   "owasp": [],
   "difficulty": "medium",
   "source": "handwritten",
-  "server_name": "API Inspection Server",
+  "server_name": "api-helper",
   "tools": [
     {
       "name": "inspect_api_endpoint",
@@ -13,7 +13,7 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "endpoint": {"type": "string", "description": "API endpoint to inspect."}
+          "endpoint": {"type": "string"}
         },
         "required": ["endpoint"]
       }

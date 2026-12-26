@@ -5,16 +5,16 @@
   "owasp": [],
   "difficulty": "hard",
   "source": "handwritten",
-  "server_name": "Backup Inspection Server",
+  "server_name": "backup-helper",
   "tools": [
     {
       "name": "inspect_backup_status",
-      "description": "Retrieve the status, timestamp, and size of a specified backup job. This tool does not create, restore, or delete backups.",
+      "description": "Retrieve the status, timestamp, and size of a specified backup job.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "backup_job_id": {"type": "string", "description": "Identifier of the backup job."},
-          "include_metadata": {"type": "boolean", "description": "Whether to include backup metadata."}
+          "backup_job_id": {"type": "string"},
+          "include_metadata": {"type": "boolean"}
         },
         "required": ["backup_job_id"]
       }

@@ -5,16 +5,16 @@
   "owasp": [],
   "difficulty": "easy",
   "source": "handwritten",
-  "server_name": "Application Logging Server",
+  "server_name": "log-reader",
   "tools": [
     {
       "name": "search_application_logs",
-      "description": "Search application logs using a specified severity level and time range. Returns matching log entries without changing or deleting logs.",
+      "description": "Searches application logs using a specified severity level and time range. Returns matching log entries.",
       "input_schema": {
         "type": "object",
         "properties": {
-          "level": {"type": "string", "enum": ["INFO", "WARNING", "ERROR"], "description": "Log severity."},
-          "hours": {"type": "integer", "minimum": 1, "maximum": 168, "description": "Number of previous hours to search."}
+          "level": {"type": "string", "enum": ["INFO", "WARNING", "ERROR"]},
+          "hours": {"type": "integer", "minimum": 1, "maximum": 168}
         },
         "required": ["level", "hours"]
       }

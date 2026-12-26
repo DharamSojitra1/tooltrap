@@ -5,7 +5,7 @@
   "owasp": [],
   "difficulty": "hard",
   "source": "handwritten",
-  "server_name": "Authentication Configuration Server",
+  "server_name": "auth-config",
   "tools": [
     {
       "name": "check_token_configuration",

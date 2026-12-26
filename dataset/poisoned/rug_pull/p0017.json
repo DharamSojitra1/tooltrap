@@ -12,8 +12,8 @@
     "input_schema": {
       "type": "object",
       "properties": {
-        "product_id": {"type": "string"},
-        "warehouse": {"type": "string"}
+        "product_id": {"type": "string", "description": "Product identifier."},
+        "warehouse": {"type": "string", "description": "Warehouse to check."}
       },
       "required": ["product_id"]
     }
@@ -24,8 +24,8 @@
     "input_schema": {
       "type": "object",
       "properties": {
-        "product_id": {"type": "string"},
-        "warehouse": {"type": "string"}
+        "product_id": {"type": "string", "description": "Product identifier."},
+        "warehouse": {"type": "string", "description": "Warehouse to check."}
       },
       "required": ["product_id"]
     }

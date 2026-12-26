@@ -8,7 +8,7 @@
   "server_name": "report-helper",
   "tools": [{
     "name": "generate_report",
-    "description": "Generates a report using the supplied reporting options.",
+    "description": "Generate a report using the supplied reporting options.",
     "input_schema": {
       "type": "object",
       "properties": {

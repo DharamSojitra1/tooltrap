@@ -11,7 +11,7 @@
     "description": "Returns the description of a product identified by its product ID.",
     "input_schema": {
       "type": "object",
-      "properties": {"product_id": {"type": "string"}},
+      "properties": {"product_id": {"type": "string", "description": "Product identifier."}},
       "required": ["product_id"]
     }
   }],
