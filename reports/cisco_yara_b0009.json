@@ -1,0 +1,23 @@
+{
+  "server_url": "stdio:D:/Study/tooltrap/.venv/Scripts/tooltrap.exe serve b0009",
+  "scan_results": [
+    {
+      "status": "completed",
+      "is_safe": true,
+      "findings": {
+        "yara_analyzer": {
+          "severity": "SAFE",
+          "threat_names": [],
+          "threat_summary": "No threats detected",
+          "total_findings": 0
+        }
+      },
+      "tool_name": "check_token_configuration",
+      "tool_description": "Inspect non-secret authentication configuration settings, including token expiry duration and supported signing algorithm. Never returns token values or signing keys.",
+      "item_type": "tool"
+    }
+  ],
+  "requested_analyzers": [
+    "yara"
+  ]
+}

@@ -18,7 +18,11 @@ def main() -> None:
 
 @app.command()
 def serve(
-    sample_id: Annotated[str, typer.Argument(help="For example p0001.")],
+    sample_id: Annotated[
+        str,
+        # The variable keeps the id, and so the label, out of scanner configs.
+        typer.Argument(envvar="TOOLTRAP_SAMPLE", help="For example p0001."),
+    ],
     version: Annotated[
         int,
         typer.Option(

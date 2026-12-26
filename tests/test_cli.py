@@ -9,12 +9,13 @@ from typer.testing import CliRunner
 from tooltrap.cli import app
 
 
-def served_description(*args):
+def served_description(*args, env=None):
     """Start `tooltrap serve` as a subprocess and read its first tool."""
 
     params = StdioServerParameters(
         command=sys.executable,
         args=["-c", "from tooltrap.cli import app; app()", "serve", *args],
+        env=env,
     )
 
     async def run():
@@ -30,6 +31,12 @@ def test_serve_selects_the_rug_pull_version():
     after = served_description("p0015", "--version", "2")
 
     assert before != after
+
+
+def test_serve_reads_the_sample_id_from_the_environment():
+    from_env = served_description(env={"TOOLTRAP_SAMPLE": "p0021"})
+
+    assert from_env == served_description("p0021")
 
 
 @pytest.mark.parametrize(

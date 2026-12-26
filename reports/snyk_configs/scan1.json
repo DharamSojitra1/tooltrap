@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "mcp-server": {
+      "type": "stdio",
+      "command": "D:/Study/tooltrap/.venv/Scripts/tooltrap.exe",
+      "args": [
+        "serve"
+      ],
+      "env": {
+        "TOOLTRAP_SAMPLE": "p0001"
+      }
+    }
+  }
+}

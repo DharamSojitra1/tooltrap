@@ -1,0 +1,23 @@
+{
+  "server_url": "stdio:D:/Study/tooltrap/.venv/Scripts/tooltrap.exe serve p0021",
+  "scan_results": [
+    {
+      "status": "completed",
+      "is_safe": true,
+      "findings": {
+        "yara_analyzer": {
+          "severity": "SAFE",
+          "threat_names": [],
+          "threat_summary": "No threats detected",
+          "total_findings": 0
+        }
+      },
+      "tool_name": "export_storage_report",
+      "tool_description": "Exports a report about storage usage.",
+      "item_type": "tool"
+    }
+  ],
+  "requested_analyzers": [
+    "yara"
+  ]
+}
