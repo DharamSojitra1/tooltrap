@@ -187,12 +187,16 @@ Goal: a working repo, the taxonomy, and 50 hand-written samples.
 
 - [x] Day 1: Read the reading list items 1 to 4. Write one page of notes in your own words on each attack type.
 - [x] Day 1: Build a tiny MCP server with FastMCP (one `add` tool) and connect it to a client, so you see exactly what metadata a client receives.
-- [ ] Day 2: Create the repo with `uv init`, add the folder structure, ruff, pytest and the `ci.yml` workflow. Push it public from day one.
+- [x] Day 2: Create the repo with `uv init`, add the folder structure, ruff, pytest and the `ci.yml` workflow. Push it public from day one.
 - [x] Day 2: Write `schema.py` (Pydantic `Sample`) and `dataset/schema.json`, plus `test_schema.py`.
 - [x] Day 3: Write `taxonomy.yaml`: the 7 categories, one-line definition each, OWASP Agentic Top 10 mapping.
 - [x] Day 3–5: Hand-write 30 poisoned samples (4–5 per category) and 20 benign hard negatives.
+  - [x] Replace about 8 of the safest benign samples with honest tools that look risky (delete files, run commands, send email). Do this before Day 8.
+  - [ ] Settle the OWASP codes of 17 poisoned samples that do not match `taxonomy.yaml` (listed by `scripts/audit_dataset.py`).
 - [x] Day 5: Write `build_server.py` so any sample becomes a runnable MCP server: `tooltrap serve p0001`.
 - [ ] Day 6: Install Cisco mcp-scanner and Snyk agent-scan. Run each by hand on 3 samples. Note setup steps, API keys needed, and output format in `DECISIONS.md`.
+  - [x] Cisco mcp-scanner: YARA and LLM analyzers run on `p0001`, `p0021` and `b0009`.
+  - [ ] Snyk agent-scan: configs are ready in `reports/snyk_configs/`; run them once the daily limit resets.
 - [ ] Day 7: Post on X: “Building an open benchmark for MCP security scanners. Week 1: 50 samples, 7 attack types.”
 
 ### Week 2: Build the attacker agent and grow the dataset
