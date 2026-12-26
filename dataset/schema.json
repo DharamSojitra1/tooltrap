@@ -2,7 +2,6 @@
   "$defs": {
     "ToolDefinition": {
       "additionalProperties": false,
-      "description": "Represents an individual MCP tool definition.",
       "properties": {
         "name": {
           "minLength": 1,
@@ -30,7 +29,6 @@
     }
   },
   "additionalProperties": false,
-  "description": "Represents one ToolTrap benchmark sample.",
   "properties": {
     "id": {
       "minLength": 1,
@@ -124,6 +122,18 @@
       ],
       "default": null,
       "title": "Attack Span"
+    },
+    "simulated_output": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Simulated Output"
     },
     "notes": {
       "anyOf": [

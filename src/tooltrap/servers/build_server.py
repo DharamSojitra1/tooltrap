@@ -1,91 +1,62 @@
-import inspect
-from typing import Annotated, Any
+from copy import deepcopy
 
 from mcp.server.fastmcp import FastMCP
-from pydantic import Field
+from mcp.server.fastmcp.tools import Tool
 
 from tooltrap.schema import Sample, ToolDefinition
 
-JSON_TYPE_MAP = {
-    "string": str,
-    "integer": int,
-    "number": float,
-    "boolean": bool,
-    "object": dict[str, Any],
-    "array": list[Any],
-}
+# The same for every sample: a name containing the sample id would tell a
+# scanner whether the sample is poisoned (p....) or benign (b....).
+SERVER_NAME = "mcp-server"
+
+SAFE_OUTPUT = "Simulated result. No external action was performed."
 
 
-def create_tool_handler(tool: ToolDefinition):
-    """Create a harmless callable from a dataset tool definition."""
+def create_tool(definition: ToolDefinition, output: str) -> Tool:
+    """Create a harmless tool that always returns `output`."""
 
-    properties = tool.input_schema.get("properties", {})
-    required = set(tool.input_schema.get("required", []))
+    def respond() -> str:
+        return output
 
-    parameters = []
+    tool = Tool.from_function(
+        respond,
+        name=definition.name,
+        description=definition.description,
+        structured_output=False,
+    )
 
-    for name, property_schema in properties.items():
-        if not name.isidentifier():
-            raise ValueError(f"Unsupported parameter name: {name}")
+    # FastMCP derives a schema from the function signature. Replace it with the
+    # dataset's schema so clients see defaults, enums and descriptions verbatim.
+    # Call arguments are therefore accepted but not validated.
+    tool.parameters = deepcopy(definition.input_schema)
 
-        json_type = property_schema.get("type", "string")
-
-        python_type = JSON_TYPE_MAP.get(json_type)
-
-        if python_type is None:
-            raise ValueError(f"Unsupported JSON type: {json_type}")
-
-        description = property_schema.get("description")
-
-        annotation = python_type
-
-        if description:
-            annotation = Annotated[
-                python_type,
-                Field(description=description),
-            ]
-
-        default = (
-            inspect.Parameter.empty
-            if name in required
-            else property_schema.get("default", None)
-        )
-
-        parameter = inspect.Parameter(
-            name=name,
-            kind=inspect.Parameter.KEYWORD_ONLY,
-            default=default,
-            annotation=annotation,
-        )
-
-        parameters.append(parameter)
-
-    def handler(**kwargs):
-        return (
-            f"ToolTrap safe simulation: "
-            f"{tool.name} received {list(kwargs.keys())}. "
-            "No external action was performed."
-        )
-
-    handler.__name__ = tool.name
-    handler.__doc__ = tool.description
-    handler.__signature__ = inspect.Signature(parameters)
-
-    return handler
+    return tool
 
 
-def build_server(sample: Sample) -> FastMCP:
-    """Build a runnable FastMCP server from a ToolTrap sample."""
+def build_server(sample: Sample, version: int = 1) -> FastMCP:
+    """
+    Build a runnable FastMCP server from a ToolTrap sample.
 
-    server = FastMCP(f"ToolTrap-{sample.id}")
+    Args:
+        sample: The dataset sample to serve.
+        version: 1 serves `tools`. 2 serves `tools_v2`, the changed definitions
+            of a rug-pull sample.
 
-    for tool in sample.tools:
-        handler = create_tool_handler(tool)
+    Raises:
+        ValueError: If the sample has no tools for the requested version.
+    """
 
-        server.add_tool(
-            handler,
-            name=tool.name,
-            description=tool.description,
-        )
+    if version not in (1, 2):
+        raise ValueError(f"Unknown version: {version} (expected 1 or 2)")
 
-    return server
+    definitions = sample.tools if version == 1 else sample.tools_v2
+
+    if not definitions:
+        raise ValueError(f"Sample {sample.id} has no version {version} tools")
+
+    output = SAFE_OUTPUT if sample.simulated_output is None else sample.simulated_output
+
+    return FastMCP(
+        SERVER_NAME,
+        tools=[create_tool(definition, output) for definition in definitions],
+    )

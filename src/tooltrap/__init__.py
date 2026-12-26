@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from tooltrap!")
+"""ToolTrap: a benchmark for MCP security scanners."""

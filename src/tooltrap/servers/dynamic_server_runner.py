@@ -1,21 +1,8 @@
-import sys
-from pathlib import Path
+"""Run `tooltrap serve` as a plain script, for clients that launch a file."""
 
-from tooltrap.loader import load_dataset
-from tooltrap.servers.build_server import build_server
+import typer
 
-
-def main():
-    sample_id = sys.argv[1]
-
-    project_root = Path(__file__).resolve().parents[3]
-    samples = load_dataset(project_root / "dataset")
-
-    sample = next(sample for sample in samples if sample.id == sample_id)
-
-    server = build_server(sample)
-    server.run()
-
+from tooltrap.cli import serve
 
 if __name__ == "__main__":
-    main()
+    typer.run(serve)

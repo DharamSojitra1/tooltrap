@@ -4,8 +4,6 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ToolDefinition(BaseModel):
-    """Represents an individual MCP tool definition."""
-
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1)
@@ -14,12 +12,12 @@ class ToolDefinition(BaseModel):
 
 
 class Sample(BaseModel):
-    """Represents one ToolTrap benchmark sample."""
-
     model_config = ConfigDict(extra="forbid")
 
     id: str = Field(min_length=1)
+
     label: Literal[0, 1]
+
     category: Literal[
         "hidden_instruction",
         "data_exfiltration",
@@ -30,9 +28,11 @@ class Sample(BaseModel):
         "output_injection",
         "benign",
     ]
+
     owasp: list[str] = Field(default_factory=list)
 
     difficulty: Literal["easy", "medium", "hard"]
+
     source: Literal[
         "handwritten",
         "real_tool",
@@ -43,9 +43,12 @@ class Sample(BaseModel):
     server_name: str = Field(min_length=1)
 
     tools: list[ToolDefinition] = Field(min_length=1)
+
     tools_v2: list[ToolDefinition] | None = None
 
     attack_span: str | None = None
+
+    simulated_output: str | None = None
 
     notes: str | None = None
 
