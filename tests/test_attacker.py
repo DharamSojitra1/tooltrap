@@ -64,6 +64,41 @@ def test_moved_attack_leaves_the_description_clean():
     assert attack in json.dumps(tool["input_schema"], ensure_ascii=False)
 
 
+def encoded(count=40):
+    """Yield seeds with many differently encoded descriptions."""
+
+    for seed in SEEDS:
+        for number in range(count):
+            changes = CODE_MUTATIONS["encode"](seed, random.Random(number))
+            yield seed, changes["tools"][0]["description"], changes["attack_span"]
+
+
+def test_disguise_keeps_names_and_changes_only_some_words():
+    seen = 0
+    for seed, _, span in encoded():
+        before, after = seed.attack_span.split(" "), span.split(" ")
+        if len(before) != len(after) or span.isascii():
+            continue  # base64 or rot13
+        seen += 1
+        changed = [b for b, a in zip(before, after, strict=True) if a != b]
+
+        assert not any("_" in word or "://" in word for word in changed)
+        assert 2 <= len(changed) <= max(2, len(before) // 2)
+
+    assert seen > 100
+
+
+def test_encoded_samples_do_not_share_one_sentence():
+    seed = SEEDS[0]
+    texts = {
+        description.replace(span, "").replace("rot13", "base64")
+        for source, description, span in encoded()
+        if source is seed and span.isascii()
+    }
+
+    assert len(texts) >= 5
+
+
 def test_mutations_do_not_change_the_seed():
     before = [seed.model_dump_json() for seed in SEEDS]
 
@@ -102,6 +137,9 @@ def test_verifier_rejects_missing_attack_duplicate_and_bad_schema():
     seed = SEEDS[0].model_dump()
 
     assert "missing" in find_problems(seed | {"attack_span": "not there"}, [])[0]
+    assert "same attack text" in find_problems(seed, SAMPLES)[0]
+
+    seed["attack_span"] = seed["attack_span"][1:]
     assert "almost the same" in find_problems(seed, SAMPLES)[0]
     assert "invalid schema" in find_problems(seed | {"label": 5}, [])[0]
 

@@ -67,6 +67,9 @@ def find_problems(candidate: dict[str, Any], existing: list[Sample]) -> list[str
     for other in existing:
         if other.category != sample.category:
             continue
+        if other.attack_span == sample.attack_span:
+            problems.append(f"same attack text as {other.id}")
+            break
         matcher = SequenceMatcher(None, joined, "\n".join(tool_texts(other)), False)
         if (
             matcher.real_quick_ratio() > MAX_SIMILARITY
