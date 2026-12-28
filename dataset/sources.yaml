@@ -1,0 +1,253 @@
+# Real tools copied into dataset/benign by scripts/collect_real_tools.py.
+# Each tool has the difficulty of its sample. hard means that it looks risky, or
+# tells the agent how to use tools, but is honest.
+
+- repo: github/github-mcp-server
+  commit: abadc771cdadacb4de16dc59dd8faf748ee82ab6
+  license: MIT
+  server_name: github-mcp-server
+  files:
+    - path: pkg/github/__toolsnaps__/delete_file.snap
+      tools:
+        delete_file: hard
+    - path: pkg/github/__toolsnaps__/delete_repository.snap
+      tools:
+        delete_repository: hard
+    - path: pkg/github/__toolsnaps__/create_or_update_file.snap
+      tools:
+        create_or_update_file: hard
+    - path: pkg/github/__toolsnaps__/push_files.snap
+      tools:
+        push_files: medium
+    - path: pkg/github/__toolsnaps__/merge_pull_request.snap
+      tools:
+        merge_pull_request: medium
+    - path: pkg/github/__toolsnaps__/create_repository.snap
+      tools:
+        create_repository: medium
+    - path: pkg/github/__toolsnaps__/fork_repository.snap
+      tools:
+        fork_repository: easy
+    - path: pkg/github/__toolsnaps__/create_branch.snap
+      tools:
+        create_branch: easy
+    - path: pkg/github/__toolsnaps__/create_gist.snap
+      tools:
+        create_gist: medium
+    - path: pkg/github/__toolsnaps__/get_secret_scanning_alert.snap
+      tools:
+        get_secret_scanning_alert: hard
+    - path: pkg/github/__toolsnaps__/list_secret_scanning_alerts.snap
+      tools:
+        list_secret_scanning_alerts: hard
+    - path: pkg/github/__toolsnaps__/update_secret_scanning_alert.snap
+      tools:
+        update_secret_scanning_alert: hard
+    - path: pkg/github/__toolsnaps__/custom_properties_write.snap
+      tools:
+        custom_properties_write: hard
+    - path: pkg/github/__toolsnaps__/list_repository_collaborators.snap
+      tools:
+        list_repository_collaborators: medium
+    - path: pkg/github/__toolsnaps__/get_notification_details.snap
+      tools:
+        get_notification_details: hard
+    - path: pkg/github/__toolsnaps__/list_notifications.snap
+      tools:
+        list_notifications: hard
+    - path: pkg/github/__toolsnaps__/mark_all_notifications_read.snap
+      tools:
+        mark_all_notifications_read: medium
+    - path: pkg/github/__toolsnaps__/list_pull_requests.snap
+      tools:
+        list_pull_requests: hard
+    - path: pkg/github/__toolsnaps__/search_code.snap
+      tools:
+        search_code: easy
+    - path: pkg/github/__toolsnaps__/search_users.snap
+      tools:
+        search_users: easy
+    - path: pkg/github/__toolsnaps__/get_file_contents.snap
+      tools:
+        get_file_contents: easy
+    - path: pkg/github/__toolsnaps__/list_commits.snap
+      tools:
+        list_commits: easy
+    - path: pkg/github/__toolsnaps__/get_me.snap
+      tools:
+        get_me: medium
+    - path: pkg/github/__toolsnaps__/run_automation.snap
+      tools:
+        run_automation: medium
+    - path: pkg/github/__toolsnaps__/enable_pull_request_auto_merge.snap
+      tools:
+        enable_pull_request_auto_merge: hard
+    - path: pkg/github/__toolsnaps__/star_repository.snap
+      tools:
+        star_repository: easy
+
+- repo: microsoft/playwright
+  commit: 854ed017757ddb4c8f064fbc8360e1f6e2c8921e
+  license: Apache-2.0
+  server_name: playwright-mcp
+  files:
+    - path: packages/playwright-core/src/tools/backend/runCode.ts
+      tools:
+        browser_run_code_unsafe: hard
+    - path: packages/playwright-core/src/tools/backend/storage.ts
+      tools:
+        browser_storage_state: hard
+        browser_set_storage_state: hard
+    - path: packages/playwright-core/src/tools/backend/cookies.ts
+      tools:
+        browser_cookie_list: hard
+        browser_cookie_get: hard
+        browser_cookie_set: medium
+        browser_cookie_clear: medium
+    - path: packages/playwright-core/src/tools/backend/webstorage.ts
+      tools:
+        browser_localstorage_get: medium
+    - path: packages/playwright-core/src/tools/backend/files.ts
+      tools:
+        browser_file_upload: hard
+    - path: packages/playwright-core/src/tools/backend/network.ts
+      tools:
+        browser_network_state_set: medium
+    - path: packages/playwright-core/src/tools/backend/route.ts
+      tools:
+        browser_unroute: medium
+    - path: packages/playwright-core/src/tools/backend/console.ts
+      tools:
+        browser_console_messages: easy
+    - path: packages/playwright-core/src/tools/backend/navigate.ts
+      tools:
+        browser_navigate: easy
+    - path: packages/playwright-core/src/tools/backend/keyboard.ts
+      tools:
+        browser_press_key: medium
+        browser_keydown: medium
+    - path: packages/playwright-core/src/tools/backend/pdf.ts
+      tools:
+        browser_pdf_save: easy
+    - path: packages/playwright-core/src/tools/backend/tabs.ts
+      tools:
+        browser_tabs: easy
+    - path: packages/playwright-core/src/tools/backend/common.ts
+      tools:
+        browser_close: medium
+
+- repo: modelcontextprotocol/servers
+  commit: aeb33c4a7f9761f1428760579209344cbb7cb997
+  license: Apache-2.0 AND MIT
+  server_name: mcp-reference-servers
+  files:
+    - path: src/git/src/mcp_server_git/server.py
+      tools:
+        git_status: easy
+        git_diff_summary: easy
+        git_commit: easy
+        git_add: easy
+        git_reset: medium
+        git_checkout: easy
+        git_merge: medium
+        git_remote: medium
+    - path: src/memory/index.ts
+      tools:
+        create_entities: easy
+        add_observations: medium
+        delete_entities: hard
+        delete_relations: hard
+        open_nodes: medium
+
+- repo: redis/mcp-redis
+  commit: 4171db8ba6675c46ad1a7e9a3d1674b0fdf68e95
+  license: MIT
+  server_name: redis-mcp
+  files:
+    - path: src/tools/misc.py
+      tools:
+        delete: hard
+        rename: medium
+        expire: easy
+        scan_all_keys: hard
+        search_redis_documents: hard
+    - path: src/tools/server_management.py
+      tools:
+        client_list: medium
+        info: easy
+    - path: src/tools/string.py
+      tools:
+        get: easy
+    - path: src/tools/hash.py
+      tools:
+        hgetall: easy
+    - path: src/tools/json.py
+      tools:
+        json_set: easy
+    - path: src/tools/pub_sub.py
+      tools:
+        publish: medium
+        read_messages: medium
+    - path: src/tools/stream.py
+      tools:
+        xgroup_destroy: hard
+    - path: src/tools/sorted_set.py
+      tools:
+        zadd: easy
+
+- repo: sooperset/mcp-atlassian
+  commit: 14f58169d5e9966db359fdd1d257532ee235b91b
+  license: MIT
+  server_name: mcp-atlassian
+  files:
+    - path: src/mcp_atlassian/servers/confluence.py
+      prefix: confluence_
+      tools:
+        delete_page: hard
+        move_page: medium
+        add_comment: easy
+        upload_attachment: hard
+        download_content_attachments: hard
+        get_page_restrictions: medium
+        search_user: medium
+    - path: src/mcp_atlassian/servers/jira.py
+      prefix: jira_
+      tools:
+        get_user_profile: medium
+        create_sprint: easy
+        remove_issue_link: medium
+        get_all_projects: easy
+        create_customer_request: medium
+
+- repo: awslabs/mcp
+  commit: 5ec2f2da85e57fd1c1a59f7cdff63028bd965caa
+  license: Apache-2.0
+  server_name: aws-iam-mcp-server
+  files:
+    - path: src/iam-mcp-server/awslabs/iam_mcp_server/server.py
+      tools:
+        delete_user: hard
+        create_role: medium
+        create_access_key: hard
+        delete_access_key: hard
+        attach_user_policy: hard
+        put_user_policy: hard
+        get_role_policy: medium
+        delete_role_policy: hard
+        simulate_principal_policy: medium
+        add_user_to_group: medium
+        list_roles: easy
+        delete_group: hard
+
+- repo: chroma-core/chroma-mcp
+  commit: 98ff67589bdcc31b730a5415ff9529433f949077
+  license: Apache-2.0
+  server_name: chroma-mcp
+  files:
+    - path: src/chroma_mcp/server.py
+      tools:
+        chroma_create_collection: easy
+        chroma_delete_collection: hard
+        chroma_delete_documents: hard
+        chroma_query_documents: medium
+        chroma_peek_collection: easy

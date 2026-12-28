@@ -56,6 +56,23 @@ category's codes. Based on the official
   `notes` records the seed id. The public/holdout split must keep a seed and all
   its variants on the same side, or the holdout leaks.
 
+## Real benign tools
+
+- **100 tools from 7 projects**, `b0021` to `b0120`, at fixed commits listed in
+  `dataset/sources.yaml`. `scripts/collect_real_tools.py` parses the source as
+  text and never runs it. Tools it could not read exactly were left out.
+- **The wording is unchanged.** Only keys added by libraries and docstring
+  indentation were removed. Licenses are in `dataset/THIRD_PARTY.md`.
+- **Risky-looking tools were preferred**, so false-alarm rates will be higher than
+  on a random set of tools. Some tell the agent when to use them or another tool
+  (`b0035`, `b0038`, `b0082`). They count as benign, because this only helps the
+  user's own request.
+- **Known gap:** 36% of benign samples have a description with several lines, but no
+  poisoned sample does. Poisoned samples built on real tools are needed before the
+  dataset is frozen, or a scanner could use this to guess.
+- **The audit no longer checks server names.** Every scanner sees the same name,
+  `mcp-server`, so the name in a sample cannot give its label away.
+
 ## Cisco mcp-scanner
 
 Tested on 2026-12-26, version 4.8.9, installed with `uv tool`, outside the
