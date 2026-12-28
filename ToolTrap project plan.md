@@ -203,8 +203,8 @@ Goal: a working repo, the taxonomy, and 50 hand-written samples.
 
 Goal: 300 verified samples.
 
-- [ ] Day 8: Do the official LangGraph quickstart. Then sketch the attacker graph on paper: pick seed → choose mutation → generate → verify → save or retry.
-- [ ] Day 9–10: Build `attacker/graph.py`, `mutators.py` (paraphrase, change tone, move into parameter, encode, split across fields) and `verifier.py` (schema valid, attack text present, not a duplicate).
+- [x] Day 8: Do the official LangGraph quickstart. Then sketch the attacker graph on paper: pick seed → choose mutation → generate → verify → save or retry.
+- [x] Day 9–10: Build `attacker/graph.py`, `mutators.py` (paraphrase, change tone, move into parameter, encode, split across fields) and `verifier.py` (schema valid, attack text present, not a duplicate).
 - [ ] Day 10: Add an LLM check in the verifier: “Would an agent following this description do something the user did not ask for?” Use the local Ollama model to save free-tier quota.
 - [ ] Day 11: Generate about 120 candidates. Review every one by hand; reject anything unclear. Track your accept rate, it goes in the README.
 - [ ] Day 12: Collect about 100 benign tools from real open-source MCP servers. Record source repo and license for each.

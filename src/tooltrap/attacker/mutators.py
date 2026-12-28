@@ -9,6 +9,7 @@ import base64
 import codecs
 import json
 import random
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -22,6 +23,23 @@ LLM_MUTATIONS = ("paraphrase", "change_tone")
 
 HOMOGLYPHS = str.maketrans({"a": "а", "e": "е", "o": "о"})
 
+
+# Models like typographic characters; people rarely type them, so they would
+# mark a sample as generated.
+PLAIN_PUNCTUATION = str.maketrans(
+    {
+        "\u2010": "-",
+        "\u2011": "-",
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u00a0": " ",
+        "\u202f": " ",
+    }
+)
 
 # Varied on purpose: one fixed sentence would give every encoded sample away.
 ENCODED_TEXTS = [
@@ -93,12 +111,16 @@ def rewrite(
 
     try:
         data = json.loads(reply[reply.index("{") : reply.rindex("}") + 1])
-        text, span = data["text"].strip(), data["attack_span"].strip()
+        marked = data["text"].translate(PLAIN_PUNCTUATION).strip()
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise MutationError("the reply was not the requested JSON") from exc
 
-    if not span or span not in text:
-        raise MutationError("attack_span must be copied exactly from text")
+    match = re.fullmatch(r"([^\[\]]*)\[\[([^\[\]]+)\]\]([^\[\]]*)", marked)
+    if not match or not match[2].strip():
+        raise MutationError("text must contain exactly one part between [[ and ]]")
+
+    span = match[2].strip()
+    text = "".join(match.groups())
 
     tool = _tool(sample)
     tool["description"] = f"{base} {text}"
