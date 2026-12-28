@@ -215,7 +215,7 @@ Goal: 300 verified samples.
 
 Goal: a results table you trust.
 
-- [ ] Day 15: Write `scanners/base.py` (one `scan()` interface) and the two baselines: regex rules and a plain LLM judge.
+- [x] Day 15: Write `scanners/base.py` (one `scan()` interface) and the two baselines: regex rules and a plain LLM judge.
 - [ ] Day 16: Write the Cisco and Snyk adapters. Put each scanner in its Docker file so runs are reproducible. Pin scanner versions.
 - [ ] Day 17: Write `runner.py`: every scanner × every sample, cache raw output, record time and API calls per sample.
 - [ ] Day 18: Write `metrics.py` and `test_metrics.py` (test on a tiny hand-made example where you know the answer).

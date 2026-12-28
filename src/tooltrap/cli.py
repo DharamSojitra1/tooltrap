@@ -6,6 +6,8 @@ from typing import Annotated
 import typer
 
 from tooltrap.loader import load_dataset
+from tooltrap.scanners import SCANNERS
+from tooltrap.scanners.base import targets
 from tooltrap.servers.build_server import build_server
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
@@ -47,6 +49,42 @@ def serve(
         raise typer.BadParameter(str(exc)) from exc
 
     server.run()
+
+
+@app.command()
+def scan(
+    sample_id: Annotated[str, typer.Argument(help="For example p0001.")],
+    scanner: Annotated[
+        str, typer.Option(help=f"One of: {', '.join(SCANNERS)}.")
+    ] = "regex",
+) -> None:
+    """Scan one dataset sample and show what the scanner found."""
+
+    samples = {sample.id: sample for sample in load_dataset(DATASET_DIR)}
+
+    if sample_id not in samples:
+        raise typer.BadParameter(f"unknown sample id: {sample_id}")
+    if scanner not in SCANNERS:
+        raise typer.BadParameter(f"unknown scanner: {scanner}")
+
+    try:
+        chosen = SCANNERS[scanner]()
+    except ImportError as exc:
+        typer.echo("This scanner needs an extra: uv sync --extra attacker")
+        raise typer.Exit(1) from exc
+
+    failed = False
+    for target in targets(samples[sample_id]):
+        result = chosen.scan(target)
+        failed = failed or result.status == "error"
+        typer.echo(f"{sample_id} version {result.version}: {result.status}")
+        for finding in result.findings:
+            typer.echo(f"  {finding.rule} in {finding.location}: {finding.text}")
+        if result.error:
+            typer.echo(f"  {result.error}")
+
+    if failed:
+        raise typer.Exit(1)
 
 
 @app.command()
