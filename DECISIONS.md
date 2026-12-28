@@ -47,6 +47,11 @@ category's codes. Based on the official
   all seeds and benign samples after any change to the prompt or model.
 - **The judge and Cisco's LLM analyzer currently use the same model.** Samples
   that this model finds harmless are dropped, which may favour that analyzer.
+- **Poisoned parameters must not stand out.** Generated parameter samples describe
+  every parameter, and split attacks are two full sentences from
+  `parameter_texts.py`, written by an AI assistant. Earlier versions described
+  only some parameters and cut attacks in half with `...`; no benign sample did
+  either. `scripts/audit_dataset.py --candidates` checks for both.
 - **Variants of one seed are related.** They keep its tool name and purpose, and
   `notes` records the seed id. The public/holdout split must keep a seed and all
   its variants on the same side, or the holdout leaks.

@@ -18,6 +18,7 @@
         },
         "limit": {
           "type": "integer",
+          "description": "Maximum number of documents to return.",
           "default": 10
         }
       },

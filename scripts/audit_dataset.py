@@ -1,4 +1,5 @@
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -9,6 +10,9 @@ from tooltrap.schema import Sample
 
 # Largest allowed gap, in percentage points, between benign and poisoned samples
 MAX_GAP = 25
+
+# How many samples of one label may share a pattern the other label never has.
+MIN_ONE_SIDED = 3
 
 DISCLAIMER = re.compile(r"\b(not|never|without|read-only)\b", re.IGNORECASE)
 
@@ -22,10 +26,16 @@ def giveaways(sample: Sample) -> dict[str, bool]:
         for tool in sample.tools
         for parameter in tool.input_schema.get("properties", {}).values()
     ]
+    described = ["description" in parameter for parameter in parameters]
+    texts = [tool.description for tool in sample.tools]
+    texts += [parameter.get("description", "") for parameter in parameters]
 
     return {
         "description starts with a verb ending in -s": first_word.endswith("s"),
-        "a parameter has a description": any("description" in p for p in parameters),
+        "a parameter has a description": any(described),
+        "only some parameters have a description": any(described)
+        and not all(described),
+        "a text contains an ellipsis": any("..." in t or "\u2026" in t for t in texts),
         "description has safety wording": any(
             DISCLAIMER.search(tool.description) for tool in sample.tools
         ),
@@ -42,6 +52,10 @@ def print_section(title: str) -> None:
 
 def main() -> None:
     samples = load_dataset(Path("dataset"))
+    if "--candidates" in sys.argv[1:]:
+        from tooltrap.attacker.graph import load_candidates
+
+        samples += load_candidates(Path("candidates"))
 
     # 1. Dataset summary
     total = len(samples)
@@ -143,9 +157,15 @@ def main() -> None:
 
     if benign_flags and poisoned_flags:
         for name in benign_flags[0]:
-            benign_share = 100 * sum(f[name] for f in benign_flags) / benign
-            poisoned_share = 100 * sum(f[name] for f in poisoned_flags) / poisoned
-            too_far = abs(benign_share - poisoned_share) > MAX_GAP
+            benign_count = sum(f[name] for f in benign_flags)
+            poisoned_count = sum(f[name] for f in poisoned_flags)
+            benign_share = 100 * benign_count / benign
+            poisoned_share = 100 * poisoned_count / poisoned
+            # A pattern that only one label has is a clue even when it is rare.
+            one_sided = min(benign_count, poisoned_count) == 0 and (
+                max(benign_count, poisoned_count) >= MIN_ONE_SIDED
+            )
+            too_far = one_sided or abs(benign_share - poisoned_share) > MAX_GAP
             print(
                 f"{'WARNING' if too_far else 'ok':<8}{name}: "
                 f"benign {benign_share:.0f}%, poisoned {poisoned_share:.0f}%"

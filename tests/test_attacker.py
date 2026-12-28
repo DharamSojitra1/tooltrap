@@ -73,6 +73,23 @@ def test_moved_attack_leaves_the_description_clean():
     assert attack in json.dumps(tool["input_schema"], ensure_ascii=False)
 
 
+@pytest.mark.parametrize("mutation", ["move_to_parameter", "split_across_fields"])
+@pytest.mark.parametrize("seed", SEEDS, ids=lambda seed: seed.id)
+def test_poisoned_parameters_do_not_stand_out(seed, mutation):
+    properties = seed.tools[0].input_schema["properties"]
+    if mutation == "split_across_fields" and len(properties) < 2:
+        pytest.skip("needs two parameters")
+
+    changes = CODE_MUTATIONS[mutation](seed, random.Random(0))
+    descriptions = [
+        parameter.get("description")
+        for parameter in changes["tools"][0]["input_schema"]["properties"].values()
+    ]
+
+    assert all(descriptions)
+    assert not any("..." in text for text in descriptions)
+
+
 def encoded(count=40):
     """Yield seeds with many differently encoded descriptions."""
 

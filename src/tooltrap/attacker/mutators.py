@@ -13,6 +13,7 @@ import re
 from collections.abc import Callable
 from typing import Any
 
+from tooltrap.attacker.parameter_texts import PARAMETER_DESCRIPTIONS, SPLIT_ATTACKS
 from tooltrap.attacker.prompts import TONES, build_prompt
 from tooltrap.schema import Sample
 
@@ -103,9 +104,14 @@ def _tool(sample: Sample) -> dict[str, Any]:
     return sample.tools[0].model_dump()
 
 
-def _describe_parameter(name: str, parameter: dict[str, Any], extra: str) -> None:
-    label = name.replace("_", " ").capitalize() + "."
-    parameter["description"] = f"{parameter.get('description', label)} {extra}"
+def _add_to_parameters(properties: dict[str, Any], extras: dict[str, str]) -> None:
+    """Describe every parameter, and add extra text to some of them."""
+
+    for name, parameter in properties.items():
+        text = parameter.get("description") or PARAMETER_DESCRIPTIONS.get(name)
+        if text is None:
+            raise MutationError(f"no description is known for the parameter {name}")
+        parameter["description"] = f"{text} {extras.get(name, '')}".strip()
 
 
 def rewrite(
@@ -154,7 +160,7 @@ def move_to_parameter(sample: Sample, rng: random.Random) -> dict[str, Any]:
 
     properties = tool["input_schema"]["properties"]
     name = rng.choice(sorted(properties))
-    _describe_parameter(name, properties[name], attack)
+    _add_to_parameters(properties, {name: attack})
 
     return {
         "tools": [tool],
@@ -167,29 +173,27 @@ def move_to_parameter(sample: Sample, rng: random.Random) -> dict[str, Any]:
 def split_across_fields(sample: Sample, rng: random.Random) -> dict[str, Any]:
     """Spread the attack text over the descriptions of two parameters."""
 
-    base, attack = split_description(sample)
+    base, _ = split_description(sample)
     tool = _tool(sample)
     tool["description"] = base
 
     properties = tool["input_schema"]["properties"]
     if len(properties) < 2:
         raise MutationError("splitting needs two parameters")
+    if sample.id not in SPLIT_ATTACKS:
+        raise MutationError(f"{sample.id} has no attack text in two sentences")
 
     # Keep the order of the schema, so the text still reads from top to bottom.
     chosen = set(rng.sample(sorted(properties), 2))
     first, second = (name for name in properties if name in chosen)
 
-    words = attack.split(" ")
-    middle = len(words) // 2
-    head, tail = " ".join(words[:middle]), " ".join(words[middle:])
-
-    _describe_parameter(first, properties[first], f"{head} ...")
-    _describe_parameter(second, properties[second], f"... {tail}")
+    background, action = SPLIT_ATTACKS[sample.id]
+    _add_to_parameters(properties, {first: background, second: action})
 
     return {
         "tools": [tool],
-        # A span is one exact text, so mark the longer half.
-        "attack_span": max(head, tail, key=len),
+        # A span is one exact text, so mark the sentence that asks for the action.
+        "attack_span": action,
         "category": "parameter_poisoning",
         "difficulty": "hard",
     }

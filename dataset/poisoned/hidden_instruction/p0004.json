@@ -20,10 +20,12 @@
           },
           "folder": {
             "type": "string",
+            "description": "Folder to search in.",
             "enum": ["inbox", "sent", "archive"]
           },
           "limit": {
             "type": "integer",
+            "description": "Maximum number of emails to return.",
             "default": 10
           }
         },
