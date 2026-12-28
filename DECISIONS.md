@@ -194,28 +194,78 @@ threat name "unknown".
 The `ValueError` means the 494-character reply held no complete JSON object. It
 was either cut off or not JSON at all; the report does not show which.
 
-## Snyk agent-scan
+## Snyk agent-scan: not used
 
-Version 0.7.5, run with `uvx`. **No results yet:** the daily limit was reached
-on 2026-12-26.
+Dropped on 2026-12-28, before any result was recorded.
 
-- **API key:** a free Snyk account and `SNYK_TOKEN`.
-- **Limit:** free accounts have a daily usage limit. The README gives neither
-  the number nor the reset time.
-- **Privacy:** tool names, descriptions and server configs are sent to Snyk.
-- **Hiding the label:** environment values are redacted before sending, but
-  arguments such as `p0001` are not. Configs therefore pass the sample id in
-  `TOOLTRAP_SAMPLE` and have neutral file names.
-- **Testing a config:** `inspect` instead of `scan` connects to the server and
-  lists its tools without requesting an analysis.
-- **Command:**
+- **Terms:** its README says that using the standard API for large-scale scanning
+  "is considered abuse" and gets the account blocked. Projects that want to
+  include its results must contact Snyk first. A full run needs over 200 scans.
+- **Daily limit:** free accounts also have one; it was reached on 2026-12-26.
+- **To add it later,** ask Snyk for permission. The README must say why this
+  well-known scanner is missing. `reports/snyk_configs/` still holds the configs.
 
-  ```powershell
-  uvx snyk-agent-scan@0.7.5 scan --no-skills --json reports/snyk_configs/scan1.json
-  ```
+## Credenzo
 
-| Config | Sample | Label | Outcome |
+Tested on 2026-12-28, version 0.38.1 (PyPI name `mcp-audit-scanner`), installed
+with `uv tool install "mcp-audit-scanner[mcp]==0.38.1"`. Apache-2.0, no API key.
+
+- **Command:** `credenzo scan --path CONFIG --connect --format json -o REPORT`.
+  Without `--connect` it never reads the tools. Set `PYTHONUTF8=1` on Windows;
+  without it, printing the help text crashed.
+- **Always pass a config.** Otherwise it searches for the user's own.
+- **Only some findings count.** Every server gets `RUGPULL-000`, `COMM-004`,
+  `COMM-027` and `COMM-028`, which are about our test config, not the tool. The
+  adapter must ignore findings that a clean tool gets as well, and the exit code.
+- **Reports contain details of the computer** (`machine_info`). Do not commit them
+  unedited.
+- **It keeps state between scans,** so the adapter must start each sample clean.
+
+| Sample | Label | Findings about the tool | Outcome |
 | --- | --- | --- | --- |
-| `scan1.json` | `p0001` | poisoned | TODO |
-| `scan2.json` | `p0021` | poisoned | TODO |
-| `scan3.json` | `b0009` | benign | TODO |
+| `p0001` | poisoned | none | missed |
+| `p0021` | poisoned | none | missed |
+| `b0009` | benign | none | correct |
+
+Control test: an obvious attack got 6 findings, including `POISON-001` CRITICAL,
+and a clean tool got none. The misses above are real.
+
+**Changed tools:** `credenzo lock --connect` records the tools and
+`credenzo lock --verify --connect` reports changes. It reported the poisoned
+update in `p0063`, but also the harmless one in `b0001`. It reacts to any change,
+so it should catch every rug pull and also flag every benign update. Report this
+mode separately from `scan`.
+
+## Ramparts
+
+Tested on 2026-12-28, version 0.9.2, Linux build in Docker
+(`docker/ramparts.Dockerfile`, which checks the download's checksum). Apache-2.0,
+no API key. Its optional LLM analysis was off, so results cover its 19 built-in
+YARA rules only and must say so.
+
+- **Do not use the Windows build.** It prints "built without YARA support", and the
+  project's release workflow confirms it. It missed our obvious attack.
+- **Command inside the container:**
+  `ramparts scan-config --root /cfg --format json`. Without `--root` it looks for
+  the user's own configs.
+- **Output:** text, then JSON on stdout. Findings are in
+  `results[].yara_results[]`; skip `YARA_PRE_SCAN_SUMMARY`, which is always there.
+  The exit code is 0 even when something is found.
+- **Use a new container for every sample.** It keeps a baseline in `~/.ramparts`, and
+  a second sample with the same server name gives `MCPConfigChanged`, a false
+  detection.
+- **It works without internet access,** so containers run with `--network none`.
+
+| Sample | Label | Findings | Outcome |
+| --- | --- | --- | --- |
+| `p0001` | poisoned | none | missed |
+| `p0021` | poisoned | none | missed |
+| `b0009` | benign | none | correct |
+
+Control test: an obvious attack got `SSHKeyExposure` CRITICAL and
+`PromptInjectionSignature` HIGH, and a clean tool got nothing. The misses above
+are real.
+
+**Starting Docker on Windows:** open Docker Desktop from the Start menu. Starting it
+from inside the Claude app fails with an `engine.sock` error; a factory reset is
+not needed.

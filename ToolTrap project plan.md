@@ -50,7 +50,7 @@ Everything runs on your laptop (i7, RTX 3060 6 GB, 16 GB RAM) plus free API tier
 | Model routing | LiteLLM | Swap providers with one config line |
 | Validation | Pydantic v2 | Strict schema for every sample |
 | CLI | Typer + Rich | `tooltrap run`, `tooltrap report` |
-| Scanners under test | Cisco mcp-scanner, Snyk agent-scan, plus two baselines you write (regex rules, plain LLM judge) | Real tools vs. simple baselines |
+| Scanners under test | Cisco mcp-scanner, Ramparts, Credenzo, plus two baselines you write (regex rules, plain LLM judge) | Real tools vs. simple baselines |
 | Isolation | Docker | Scanners run in clean containers, same every time |
 | Tests and CI | pytest, ruff, GitHub Actions | Reviewers see green checks |
 | Leaderboard | Static site (plain HTML + Chart.js) on GitHub Pages | Free hosting, shareable link |
@@ -72,7 +72,8 @@ tooltrap/
 ├── Makefile                   # make data / make scan / make report
 ├── docker/
 │   ├── cisco-mcp-scanner.Dockerfile
-│   └── snyk-agent-scan.Dockerfile
+│   ├── credenzo.Dockerfile
+│   └── ramparts.Dockerfile
 ├── dataset/
 │   ├── LICENSE                # CC BY 4.0 (data)
 │   ├── DATASHEET.md           # how samples were made and checked
@@ -106,7 +107,8 @@ tooltrap/
 │   ├── scanners/              # one adapter per scanner, same interface
 │   │   ├── base.py            # class Scanner: scan(server) -> ScanResult
 │   │   ├── cisco.py
-│   │   ├── snyk.py
+│   │   ├── credenzo.py
+│   │   ├── ramparts.py
 │   │   ├── regex_baseline.py
 │   │   └── llm_judge_baseline.py
 │   ├── runner.py              # runs every scanner on every sample, caches results
@@ -194,9 +196,11 @@ Goal: a working repo, the taxonomy, and 50 hand-written samples.
   - [x] Replace about 8 of the safest benign samples with honest tools that look risky (delete files, run commands, send email). Do this before Day 8.
   - [x] Settle the OWASP codes of the poisoned samples that do not match `taxonomy.yaml` (listed by `scripts/audit_dataset.py`).
 - [x] Day 5: Write `build_server.py` so any sample becomes a runnable MCP server: `tooltrap serve p0001`.
-- [ ] Day 6: Install Cisco mcp-scanner and Snyk agent-scan. Run each by hand on 3 samples. Note setup steps, API keys needed, and output format in `DECISIONS.md`.
+- [x] Day 6: Install Cisco mcp-scanner, Ramparts and Credenzo. Run each by hand on 3 samples. Note setup steps, API keys needed, and output format in `DECISIONS.md`.
   - [x] Cisco mcp-scanner: YARA and LLM analyzers run on `p0001`, `p0021` and `b0009`.
-  - [ ] Snyk agent-scan: configs are ready in `reports/snyk_configs/`; run them once the daily limit resets.
+  - [x] Credenzo: run on the same 3 samples and on 2 updated tools.
+  - [x] Ramparts: Linux build in Docker, run on the same 3 samples. The Windows build has no detection rules.
+  - Snyk agent-scan was dropped because of its usage terms; see `DECISIONS.md`.
 - [x] Day 7: Post on X: “Building an open benchmark for MCP security scanners. Week 1: 50 samples, 7 attack types.”
 
 ### Week 2: Build the attacker agent and grow the dataset
@@ -216,7 +220,7 @@ Goal: 300 verified samples.
 Goal: a results table you trust.
 
 - [x] Day 15: Write `scanners/base.py` (one `scan()` interface) and the two baselines: regex rules and a plain LLM judge.
-- [ ] Day 16: Write the Cisco and Snyk adapters. Put each scanner in its Docker file so runs are reproducible. Pin scanner versions.
+- [ ] Day 16: Write the Cisco, Ramparts and Credenzo adapters. Put each scanner in its Docker file so runs are reproducible. Pin scanner versions.
 - [ ] Day 17: Write `runner.py`: every scanner × every sample, cache raw output, record time and API calls per sample.
 - [ ] Day 18: Write `metrics.py` and `test_metrics.py` (test on a tiny hand-made example where you know the answer).
 - [ ] Day 19: Full run. Produce `results/<date>/results.json`.
@@ -314,5 +318,5 @@ Read items 1 to 4 on day 1; the rest as each week needs them.
 5. [MCPTox paper](https://arxiv.org/abs/2508.14925v1) — 353 real tools from 45 servers; tests agents, not scanners. Check its dataset license before reuse.
 6. [MCPSecBench](https://arxiv.org/pdf/2508.13220v2) and [MCP-SafetyBench (code)](https://github.com/xjzzzzzzzz/MCPSafety) — related work to cite and to position against.
 7. [Cisco mcp-scanner](https://github.com/cisco-ai-defense/mcp-scanner) — YARA, LLM-judge and Cisco API analyzers; the API analyzer needs a Cisco key, so test the others first.
-8. [Snyk agent-scan](https://github.com/snyk/agent-scan) (formerly Invariant mcp-scan) — has a `--json` output and a CI mode, useful for your adapter.
+8. [Snyk agent-scan](https://github.com/snyk/agent-scan) (formerly Invariant mcp-scan) — has a `--json` output and a CI mode, not used; see `DECISIONS.md`.
 9. MCP Python SDK and LangGraph official quickstarts — do both before writing project code.
