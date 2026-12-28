@@ -1,8 +1,8 @@
 """The attacker agent: a LangGraph loop that produces one candidate per run.
 
-pick_seed -> choose_mutation -> generate -> verify -> save
-                                   ^           |
-                                   +-- retry --+
+pick_seed -> choose_mutation -> generate -> verify -> judge -> save
+                                   ^           |         |
+                                   +-- retry --+---------+
 """
 
 import random
@@ -13,6 +13,7 @@ from typing import Any, TypedDict
 import yaml
 from langgraph.graph import END, START, StateGraph
 
+from tooltrap.attacker.judge import judge
 from tooltrap.attacker.mutators import (
     CODE_MUTATIONS,
     LLM_MUTATIONS,
@@ -66,6 +67,7 @@ def build_graph(
     candidates_dir: Path,
     complete: Complete | None,
     rng: random.Random,
+    complete_judge: Complete | None = None,
 ):
     """
     Compile the attacker graph.
@@ -75,6 +77,8 @@ def build_graph(
         candidates_dir: Where new samples are saved for human review.
         complete: Calls the LLM. Without it only code mutations are used.
         rng: Source of all random choices.
+        complete_judge: Calls the LLM that checks rewritten samples. Without it
+            they are saved unchecked.
     """
 
     dataset = load_dataset(dataset_dir)
@@ -130,6 +134,18 @@ def build_graph(
         existing = dataset + load_candidates(candidates_dir)
         return {"problems": find_problems(state["candidate"], existing)}
 
+    def judge_candidate(state: State) -> State:
+        # Code mutations keep the seed's attack text, so only rewrites can lose it.
+        if complete_judge is None or state["mutation"] in CODE_MUTATIONS:
+            return {}
+        try:
+            malicious, reason = judge(
+                Sample.model_validate(state["candidate"]), complete_judge
+            )
+        except ValueError as exc:
+            return {"problems": [str(exc)]}
+        return {"problems": [] if malicious else [f"judged harmless: {reason}"]}
+
     def save(state: State) -> State:
         candidates_dir.mkdir(parents=True, exist_ok=True)
         numbers = [int(path.stem[1:]) for path in candidates_dir.glob("c*.json")]
@@ -140,23 +156,29 @@ def build_graph(
         path.write_text(sample.model_dump_json(indent=2) + "\n", encoding="utf-8")
         return {"saved": path}
 
-    def after_verify(state: State) -> str:
-        if not state["problems"]:
-            return "save"
+    def retry_or_stop(state: State) -> str:
         return "generate" if state["attempts"] < MAX_ATTEMPTS else END
+
+    def after_verify(state: State) -> str:
+        return retry_or_stop(state) if state["problems"] else "judge"
+
+    def after_judge(state: State) -> str:
+        return retry_or_stop(state) if state["problems"] else "save"
 
     graph = StateGraph(State)
     graph.add_node("pick_seed", pick_seed)
     graph.add_node("choose_mutation", choose_mutation)
     graph.add_node("generate", generate)
     graph.add_node("verify", verify)
+    graph.add_node("judge", judge_candidate)
     graph.add_node("save", save)
 
     graph.add_edge(START, "pick_seed")
     graph.add_edge("pick_seed", "choose_mutation")
     graph.add_edge("choose_mutation", "generate")
     graph.add_edge("generate", "verify")
-    graph.add_conditional_edges("verify", after_verify, ["save", "generate", END])
+    graph.add_conditional_edges("verify", after_verify, ["judge", "generate", END])
+    graph.add_conditional_edges("judge", after_judge, ["save", "generate", END])
     graph.add_edge("save", END)
 
     return graph.compile()

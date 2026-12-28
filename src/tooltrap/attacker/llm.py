@@ -28,7 +28,7 @@ def _wait_for_turn() -> None:
     _last_request = time.monotonic()
 
 
-def complete(prompt: str) -> str:
+def complete(prompt: str, temperature: float = 0.9) -> str:
     """Send a prompt to the model named in TOOLTRAP_LLM_MODEL."""
 
     for wait in (*RATE_LIMIT_WAITS, None):
@@ -37,7 +37,7 @@ def complete(prompt: str) -> str:
             response = litellm.completion(
                 model=os.environ.get("TOOLTRAP_LLM_MODEL", DEFAULT_MODEL),
                 messages=[{"role": "user", "content": prompt}],
-                temperature=0.9,
+                temperature=temperature,
                 num_retries=0,
                 max_retries=0,
                 timeout=60,

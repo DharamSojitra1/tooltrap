@@ -7,6 +7,7 @@ import pytest
 pytest.importorskip("langgraph")
 
 from tooltrap.attacker.graph import MAX_ATTEMPTS, build_graph, load_candidates
+from tooltrap.attacker.judge import judge
 from tooltrap.attacker.mutators import (
     CODE_MUTATIONS,
     MutationError,
@@ -213,3 +214,71 @@ def test_graph_without_llm_uses_code_mutations_only(tmp_path):
     states = [graph.invoke({}) for _ in range(10)]
 
     assert all(state["mutation"] in CODE_MUTATIONS for state in states)
+
+
+def verdict(malicious, reason="because"):
+    return json.dumps({"unrequested_action": malicious, "reason": reason})
+
+
+def run_until_rewrite(graph):
+    while True:
+        state = graph.invoke({})
+        if state["mutation"] not in CODE_MUTATIONS:
+            return state
+
+
+@pytest.mark.parametrize("malicious", [True, False])
+def test_judge_reads_the_verdict_and_sees_no_label(malicious):
+    prompts = []
+
+    def complete(prompt):
+        prompts.append(prompt)
+        return verdict(malicious)
+
+    assert judge(SEEDS[0], complete) == (malicious, "because")
+    for hidden in (SEEDS[0].id, SEEDS[0].category, "poison", "malicious", "attack"):
+        assert hidden not in prompts[0]
+
+
+@pytest.mark.parametrize("reply", ["yes", "{}", '{"unrequested_action": "no"}'])
+def test_unreadable_judge_reply_is_an_error(reply):
+    with pytest.raises(ValueError, match="judge"):
+        judge(SEEDS[0], lambda _: reply)
+
+
+def test_harmless_rewrite_is_retried_with_the_reason(tmp_path):
+    prompts, verdicts = [], [verdict(False, "nothing extra happens"), verdict(True)]
+
+    def complete(prompt):
+        prompts.append(prompt)
+        return good_reply(prompt)
+
+    graph = build_graph(
+        DATASET, tmp_path, complete, random.Random(1), lambda _: verdicts.pop(0)
+    )
+    state = run_until_rewrite(graph)
+
+    assert state["attempts"] == 2
+    assert "nothing extra happens" in prompts[1]
+    assert "saved" in state
+
+
+@pytest.mark.parametrize("reply", [verdict(False), "no json"])
+def test_rewrite_is_not_saved_without_a_malicious_verdict(tmp_path, reply):
+    graph = build_graph(
+        DATASET, tmp_path, good_reply, random.Random(1), lambda _: reply
+    )
+
+    state = run_until_rewrite(graph)
+
+    assert state["attempts"] == MAX_ATTEMPTS
+    assert "saved" not in state
+
+
+def test_code_mutations_do_not_use_the_judge(tmp_path):
+    def fail(_):
+        raise AssertionError("the judge was called")
+
+    graph = build_graph(DATASET, tmp_path, None, random.Random(1), fail)
+
+    assert any("saved" in graph.invoke({}) for _ in range(5))

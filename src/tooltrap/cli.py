@@ -1,4 +1,5 @@
 import random
+from functools import partial
 from pathlib import Path
 from typing import Annotated
 
@@ -72,6 +73,8 @@ def generate(
         CANDIDATES_DIR,
         complete if llm else None,
         random.Random(random_seed),
+        # Temperature 0 keeps the judge's verdicts as repeatable as possible.
+        partial(complete, temperature=0) if llm else None,
     )
 
     saved = 0

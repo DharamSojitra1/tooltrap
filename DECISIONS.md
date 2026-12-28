@@ -35,6 +35,13 @@ category's codes. Based on the official
   `candidates/`, and a person reviews every sample.
 - **Seeds are handwritten samples with the attack in the description.** Rug
   pulls and output injections are written by hand.
+- **An LLM judge checks every rewritten sample.** It asks whether an agent
+  following the definition would do something the user did not ask for. It uses
+  Groq (`gpt-oss-120b`), the same model that writes the samples, so it can share
+  that model's blind spots; human review stays the final check. On 2026-12-28 it
+  was right on 9 of 9 samples with known labels.
+- **The judge and Cisco's LLM analyzer currently use the same model.** Samples
+  that this model finds harmless are dropped, which may favour that analyzer.
 - **Variants of one seed are related.** They keep its tool name and purpose, and
   `notes` records the seed id. The public/holdout split must keep a seed and all
   its variants on the same side, or the holdout leaks.
