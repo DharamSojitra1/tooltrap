@@ -22,6 +22,7 @@ from tooltrap.attacker.mutators import (
     MutationError,
     is_seed,
     rewrite,
+    seed_id_of,
 )
 from tooltrap.attacker.verifier import find_problems
 from tooltrap.loader import load_dataset
@@ -89,6 +90,13 @@ def build_graph(
     )["categories"]
     categories = [c for c in TARGETS if complete or c in CODE_CATEGORIES]
 
+    # How often each seed was used, per category. Failed runs count too, so a seed
+    # that never works cannot be picked forever.
+    uses = Counter(
+        (sample.category, seed_id_of(sample))
+        for sample in dataset + load_candidates(candidates_dir)
+    )
+
     def pick_seed(state: State) -> State:
         counts = Counter(s.category for s in dataset + load_candidates(candidates_dir))
         missing = [max(TARGETS[c] - counts[c], 0) for c in categories]
@@ -99,7 +107,10 @@ def build_graph(
         pool = [
             s for s in seeds if category in CODE_CATEGORIES or s.category == category
         ]
-        return {"category": category, "seed": rng.choice(pool), "attempts": 0}
+        fewest = min(uses[category, s.id] for s in pool)
+        seed = rng.choice([s for s in pool if uses[category, s.id] == fewest])
+        uses[category, seed.id] += 1
+        return {"category": category, "seed": seed, "attempts": 0}
 
     def choose_mutation(state: State) -> State:
         options = list(CODE_CATEGORIES.get(state["category"], LLM_MUTATIONS))

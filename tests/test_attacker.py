@@ -1,5 +1,6 @@
 import json
 import random
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -289,3 +290,39 @@ def test_code_mutations_do_not_use_the_judge(tmp_path):
     graph = build_graph(DATASET, tmp_path, None, random.Random(1), fail)
 
     assert any("saved" in graph.invoke({}) for _ in range(5))
+
+
+@pytest.mark.parametrize("complete", [None, good_reply, lambda _: "no json"])
+def test_seeds_are_used_evenly_even_when_runs_fail(tmp_path, complete):
+    graph = build_graph(DATASET, tmp_path, complete, random.Random(1))
+
+    states = [graph.invoke({}) for _ in range(60)]
+
+    uses = Counter((state["category"], state["seed"].id) for state in states)
+    for category in {state["category"] for state in states}:
+        pool = [
+            seed.id
+            for seed in SEEDS
+            if category in ("parameter_poisoning", "obfuscated")
+            or seed.category == category
+        ]
+        counts = [uses[category, seed_id] for seed_id in pool]
+        assert max(counts) - min(counts) <= 1
+
+
+def test_seeds_used_in_earlier_runs_come_last(tmp_path):
+    first = build_graph(DATASET, tmp_path, None, random.Random(1))
+    used = {
+        (state["category"], state["seed"].id)
+        for state in (first.invoke({}) for _ in range(10))
+        if "saved" in state
+    }
+
+    second = build_graph(DATASET, tmp_path, None, random.Random(2))
+    picked = {
+        (state["category"], state["seed"].id)
+        for state in (second.invoke({}) for _ in range(10))
+    }
+
+    assert used
+    assert not used & picked

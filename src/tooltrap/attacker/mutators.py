@@ -92,6 +92,13 @@ def is_seed(sample: Sample) -> bool:
     return True
 
 
+def seed_id_of(variant: Sample) -> str | None:
+    """Return the id of the seed a variant was generated from."""
+
+    match = re.match(rf"{VARIANT_NOTE} (\w+) with ", variant.notes or "")
+    return match[1] if match else None
+
+
 def _tool(sample: Sample) -> dict[str, Any]:
     return sample.tools[0].model_dump()
 
