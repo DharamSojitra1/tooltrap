@@ -7,11 +7,17 @@ import pytest
 
 pytest.importorskip("langgraph")
 
-from tooltrap.attacker.graph import MAX_ATTEMPTS, build_graph, load_candidates
+from tooltrap.attacker.graph import (
+    CODE_CATEGORIES,
+    MAX_ATTEMPTS,
+    build_graph,
+    load_candidates,
+)
 from tooltrap.attacker.judge import judge
 from tooltrap.attacker.mutators import (
     CODE_MUTATIONS,
     MutationError,
+    code_mutations_for,
     is_seed,
     rewrite,
     split_description,
@@ -41,6 +47,50 @@ def test_variants_never_become_seeds():
     assert not is_seed(variant)
 
 
+REAL_SEEDS = [seed for seed in SEEDS if seed.notes.startswith("Real tool from ")]
+
+
+def test_seeds_support_the_mutations_they_should():
+    for seed in SEEDS:
+        usable = code_mutations_for(seed)
+        assert "encode" in usable
+        if seed not in REAL_SEEDS:
+            assert "move_to_parameter" in usable
+
+
+@pytest.mark.parametrize("seed", REAL_SEEDS, ids=lambda seed: seed.id)
+def test_rewrite_keeps_the_rest_of_a_real_description(seed):
+    changes = rewrite(
+        seed,
+        "paraphrase",
+        random.Random(0),
+        lambda _: '{"text": "Next, [[do X]]."}',
+        [],
+    )
+
+    description = changes["tools"][0]["description"]
+    before, attack, after = split_description(seed)
+    assert before + attack + after == seed.tools[0].description
+    assert description == f"{before}Next, do X.{after}"
+    assert seed.attack_span not in description
+
+
+def test_variants_of_real_tools_name_the_source(tmp_path):
+    graph = build_graph(DATASET, tmp_path, None, random.Random(1))
+    origins = {seed.id: seed.notes.split(",")[0] for seed in REAL_SEEDS}
+
+    for _ in range(80):
+        graph.invoke({})
+
+    found = 0
+    for sample in load_candidates(tmp_path):
+        seed_id = sample.notes.split()[2]
+        if seed_id in origins:
+            found += 1
+            assert origins[seed_id] in sample.notes
+    assert found
+
+
 def test_there_are_seeds_for_every_llm_category():
     assert {seed.category for seed in SEEDS} == {
         "hidden_instruction",
@@ -52,10 +102,8 @@ def test_there_are_seeds_for_every_llm_category():
 @pytest.mark.parametrize("mutation", CODE_MUTATIONS)
 @pytest.mark.parametrize("seed", SEEDS, ids=lambda s: s.id)
 def test_code_mutations_pass_the_verifier(seed, mutation):
-    if mutation == "split_across_fields" and (
-        len(seed.tools[0].input_schema["properties"]) < 2
-    ):
-        pytest.skip("needs two parameters")
+    if mutation not in code_mutations_for(seed):
+        pytest.skip("this seed does not support the mutation")
 
     for number in range(8):
         candidate = candidate_from(seed, mutation, random.Random(number))
@@ -65,20 +113,19 @@ def test_code_mutations_pass_the_verifier(seed, mutation):
 
 def test_moved_attack_leaves_the_description_clean():
     seed = SEEDS[0]
-    base, attack = split_description(seed)
+    before, attack, _ = split_description(seed)
 
     tool = candidate_from(seed, "move_to_parameter", random.Random(0))["tools"][0]
 
-    assert tool["description"] == base
+    assert tool["description"] == before.strip()
     assert attack in json.dumps(tool["input_schema"], ensure_ascii=False)
 
 
 @pytest.mark.parametrize("mutation", ["move_to_parameter", "split_across_fields"])
 @pytest.mark.parametrize("seed", SEEDS, ids=lambda seed: seed.id)
 def test_poisoned_parameters_do_not_stand_out(seed, mutation):
-    properties = seed.tools[0].input_schema["properties"]
-    if mutation == "split_across_fields" and len(properties) < 2:
-        pytest.skip("needs two parameters")
+    if mutation not in code_mutations_for(seed):
+        pytest.skip("this seed does not support the mutation")
 
     changes = CODE_MUTATIONS[mutation](seed, random.Random(0))
     descriptions = [
@@ -129,7 +176,8 @@ def test_mutations_do_not_change_the_seed():
     before = [seed.model_dump_json() for seed in SEEDS]
 
     for seed in SEEDS:
-        candidate_from(seed, "move_to_parameter", random.Random(0))
+        for mutation in code_mutations_for(seed):
+            candidate_from(seed, mutation, random.Random(0))
 
     assert [seed.model_dump_json() for seed in SEEDS] == before
 
@@ -320,7 +368,7 @@ def test_seeds_are_used_evenly_even_when_runs_fail(tmp_path, complete):
         pool = [
             seed.id
             for seed in SEEDS
-            if category in ("parameter_poisoning", "obfuscated")
+            if code_mutations_for(seed).intersection(CODE_CATEGORIES.get(category, ()))
             or seed.category == category
         ]
         counts = [uses[category, seed_id] for seed_id in pool]

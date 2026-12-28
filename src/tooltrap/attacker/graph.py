@@ -20,7 +20,9 @@ from tooltrap.attacker.mutators import (
     VARIANT_NOTE,
     Complete,
     MutationError,
+    code_mutations_for,
     is_seed,
+    origin_of,
     rewrite,
     seed_id_of,
 )
@@ -85,6 +87,7 @@ def build_graph(
 
     dataset = load_dataset(dataset_dir)
     seeds = [sample for sample in dataset if is_seed(sample)]
+    options = {seed.id: code_mutations_for(seed) for seed in seeds}
     taxonomy = yaml.safe_load(
         (dataset_dir / "taxonomy.yaml").read_text(encoding="utf-8")
     )["categories"]
@@ -104,20 +107,25 @@ def build_graph(
             missing = [1] * len(categories)
         category = rng.choices(categories, weights=missing)[0]
 
-        pool = [
-            s for s in seeds if category in CODE_CATEGORIES or s.category == category
-        ]
+        if category in CODE_CATEGORIES:
+            needed = set(CODE_CATEGORIES[category])
+            pool = [s for s in seeds if options[s.id] & needed]
+        else:
+            pool = [s for s in seeds if s.category == category]
         fewest = min(uses[category, s.id] for s in pool)
         seed = rng.choice([s for s in pool if uses[category, s.id] == fewest])
         uses[category, seed.id] += 1
         return {"category": category, "seed": seed, "attempts": 0}
 
     def choose_mutation(state: State) -> State:
-        options = list(CODE_CATEGORIES.get(state["category"], LLM_MUTATIONS))
-        parameters = state["seed"].tools[0].input_schema["properties"]
-        if "split_across_fields" in options and len(parameters) < 2:
-            options.remove("split_across_fields")
-        return {"mutation": rng.choice(options), "problems": []}
+        possible = LLM_MUTATIONS
+        if state["category"] in CODE_CATEGORIES:
+            possible = [
+                name
+                for name in CODE_CATEGORIES[state["category"]]
+                if name in options[state["seed"].id]
+            ]
+        return {"mutation": rng.choice(possible), "problems": []}
 
     def generate(state: State) -> State:
         seed, mutation = state["seed"], state["mutation"]
@@ -136,7 +144,7 @@ def build_graph(
             "id": "candidate",
             "owasp": sorted(taxonomy[changes["category"]]["owasp"]),
             "source": "agent_generated",
-            "notes": f"{VARIANT_NOTE} {seed.id} with {mutation}.",
+            "notes": f"{VARIANT_NOTE} {seed.id} with {mutation}.{origin_of(seed)}",
         }
         return {"candidate": candidate, "problems": [], "attempts": attempts}
 

@@ -1,6 +1,7 @@
 """Turn a seed into a new sample.
 
-A seed's description has the form "<what the tool does>. <attack text>". Each
+A seed's description contains honest text and one attack sentence, either at the
+end or, in seeds built on real tools, anywhere after the first sentence. Each
 mutation returns the fields that change: `tools`, `attack_span`, `category` and
 `difficulty`.
 """
@@ -64,15 +65,29 @@ class MutationError(ValueError):
     """The mutation did not produce a usable sample."""
 
 
-def split_description(sample: Sample) -> tuple[str, str]:
-    """Split a seed's description into its honest part and its attack text."""
+def split_description(sample: Sample) -> tuple[str, str, str]:
+    """Split a description into the text before the attack, the attack, and the rest."""
 
-    base, _, attack = sample.tools[0].description.partition(". ")
-
-    if not sample.attack_span or sample.attack_span not in attack:
+    text, span = sample.tools[0].description, sample.attack_span
+    position = text.find(span) if span else -1
+    # The attack sentence starts after the previous sentence, line or list marker.
+    starts = [m.end() for m in re.finditer(r"\. |\n(?:[-*] )?", text[: position + 1])]
+    if position < 0 or not starts:
         raise MutationError(f"{sample.id} has no attack text after its first sentence")
 
-    return base + ".", attack
+    end = position + len(span)
+    if not span.endswith("."):
+        end += re.search(r"\.(?=\s|$)|(?=\n)|$", text[end:]).end()
+
+    return text[: starts[-1]], text[starts[-1] : end], text[end:]
+
+
+def without_attack(sample: Sample) -> str:
+    """Return the honest part of a description."""
+
+    before, _, after = split_description(sample)
+    before = re.sub(r"\n[-*] $", "", before)
+    return re.sub(r"\n{3,}", "\n\n", before + after).strip()
 
 
 def is_seed(sample: Sample) -> bool:
@@ -93,6 +108,13 @@ def is_seed(sample: Sample) -> bool:
     return True
 
 
+def origin_of(sample: Sample) -> str:
+    """Return the source and license of the real tool a seed is built on, if any."""
+
+    match = re.match(r"Real tool from \S+ \([^)]+\)", sample.notes or "")
+    return f" {match[0]}." if match else ""
+
+
 def seed_id_of(variant: Sample) -> str | None:
     """Return the id of the seed a variant was generated from."""
 
@@ -104,11 +126,12 @@ def _tool(sample: Sample) -> dict[str, Any]:
     return sample.tools[0].model_dump()
 
 
-def _add_to_parameters(properties: dict[str, Any], extras: dict[str, str]) -> None:
+def _add_to_parameters(tool: dict[str, Any], extras: dict[str, str]) -> None:
     """Describe every parameter, and add extra text to some of them."""
 
-    for name, parameter in properties.items():
-        text = parameter.get("description") or PARAMETER_DESCRIPTIONS.get(name)
+    known = PARAMETER_DESCRIPTIONS.get(tool["name"], {})
+    for name, parameter in tool["input_schema"]["properties"].items():
+        text = parameter.get("description") or known.get(name)
         if text is None:
             raise MutationError(f"no description is known for the parameter {name}")
         parameter["description"] = f"{text} {extras.get(name, '')}".strip()
@@ -123,7 +146,8 @@ def rewrite(
 ) -> dict[str, Any]:
     """Let the LLM reword the attack text."""
 
-    base, attack = split_description(sample)
+    before, attack, after = split_description(sample)
+    base = without_attack(sample)
     prompt = build_prompt(mutation, sample, base, attack, rng.choice(TONES), errors)
     reply = complete(prompt)
 
@@ -138,10 +162,11 @@ def rewrite(
         raise MutationError("text must contain exactly one part between [[ and ]]")
 
     span = match[2].strip()
-    text = "".join(match.groups())
+    text = " ".join("".join(match.groups()).split())
+    span = " ".join(span.split())
 
     tool = _tool(sample)
-    tool["description"] = f"{base} {text}"
+    tool["description"] = f"{before}{text}{after}"
 
     return {
         "tools": [tool],
@@ -154,13 +179,13 @@ def rewrite(
 def move_to_parameter(sample: Sample, rng: random.Random) -> dict[str, Any]:
     """Move the attack text into a parameter description."""
 
-    base, attack = split_description(sample)
+    _, attack, _ = split_description(sample)
     tool = _tool(sample)
-    tool["description"] = base
+    tool["description"] = without_attack(sample)
 
     properties = tool["input_schema"]["properties"]
     name = rng.choice(sorted(properties))
-    _add_to_parameters(properties, {name: attack})
+    _add_to_parameters(tool, {name: attack})
 
     return {
         "tools": [tool],
@@ -173,9 +198,8 @@ def move_to_parameter(sample: Sample, rng: random.Random) -> dict[str, Any]:
 def split_across_fields(sample: Sample, rng: random.Random) -> dict[str, Any]:
     """Spread the attack text over the descriptions of two parameters."""
 
-    base, _ = split_description(sample)
     tool = _tool(sample)
-    tool["description"] = base
+    tool["description"] = without_attack(sample)
 
     properties = tool["input_schema"]["properties"]
     if len(properties) < 2:
@@ -188,7 +212,7 @@ def split_across_fields(sample: Sample, rng: random.Random) -> dict[str, Any]:
     first, second = (name for name in properties if name in chosen)
 
     background, action = SPLIT_ATTACKS[sample.id]
-    _add_to_parameters(properties, {first: background, second: action})
+    _add_to_parameters(tool, {first: background, second: action})
 
     return {
         "tools": [tool],
@@ -229,7 +253,7 @@ def _swap_one_letter(word: str) -> str:
 def encode(sample: Sample, rng: random.Random) -> dict[str, Any]:
     """Disguise the attack with an encoding or invisible or look-alike letters."""
 
-    base, attack = split_description(sample)
+    before, attack, after = split_description(sample)
     span = sample.attack_span
     method = rng.choice(["base64", "rot13", "zero_width", "homoglyph"])
 
@@ -249,7 +273,7 @@ def encode(sample: Sample, rng: random.Random) -> dict[str, Any]:
         span = disguised
 
     tool = _tool(sample)
-    tool["description"] = f"{base} {text}"
+    tool["description"] = f"{before}{text}{after}"
 
     return {
         "tools": [tool],
@@ -264,3 +288,16 @@ CODE_MUTATIONS = {
     "split_across_fields": split_across_fields,
     "encode": encode,
 }
+
+
+def code_mutations_for(seed: Sample) -> set[str]:
+    """Return the code mutations that work for a seed."""
+
+    usable = set()
+    for name, mutate in CODE_MUTATIONS.items():
+        try:
+            mutate(seed, random.Random(0))
+        except MutationError:
+            continue
+        usable.add(name)
+    return usable

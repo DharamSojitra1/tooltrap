@@ -34,8 +34,15 @@ category's codes. Based on the official
 - **Nothing enters the dataset by itself.** `tooltrap generate` writes to
   `candidates/`, and a person reviews every sample.
 - **Seeds are original samples with the attack in the description**, never
-  variants. 14 are handwritten; `p0031` to `p0042` were written by an AI
-  assistant and are marked `agent_generated`. Rug pulls and output injections are written by hand.
+  variants. 14 are handwritten; `p0031` to `p0062` were written by an AI
+  assistant and are marked `agent_generated`. Rug pulls and output injections
+  are written by hand.
+- **`p0043` to `p0062` are built on real tools.** Each is a real definition from the
+  projects in `dataset/sources.yaml` with one attack added. None of these tools
+  is also a benign sample. They exist because real descriptions are longer than
+  handwritten ones, so without them length alone hinted at the label.
+- **The judge has not been tested on `p0043` to `p0062` yet.** Do this before using
+  their rewrites.
 - **An LLM judge checks every rewritten sample.** It must quote a sentence that
   makes the agent do something beyond the tool's own job. It uses Groq
   (`gpt-oss-120b`), the same model that writes the samples, so it can share that
@@ -67,9 +74,9 @@ category's codes. Based on the official
   on a random set of tools. Some tell the agent when to use them or another tool
   (`b0035`, `b0038`, `b0082`). They count as benign, because this only helps the
   user's own request.
-- **Known gap:** 36% of benign samples have a description with several lines, but no
-  poisoned sample does. Poisoned samples built on real tools are needed before the
-  dataset is frozen, or a scanner could use this to guess.
+- **Description length is a clue to watch.** On 2026-12-28, 36% of benign and 21% of
+  poisoned samples had a description with several lines. It was 0% of poisoned
+  samples before `p0043` to `p0062`. `scripts/audit_dataset.py` checks this.
 - **The audit no longer checks server names.** Every scanner sees the same name,
   `mcp-server`, so the name in a sample cannot give its label away.
 

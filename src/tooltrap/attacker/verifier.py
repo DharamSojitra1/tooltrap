@@ -10,8 +10,10 @@ from pydantic import ValidationError
 from tooltrap.schema import Sample
 from tooltrap.servers.build_server import build_server
 
-# Samples of one category that are more alike than this count as duplicates.
+# Samples of one category that are more alike than this count as duplicates. Two
+# variants of a long description are alike as a whole, so the attack must be too.
 MAX_SIMILARITY = 0.95
+MAX_ATTACK_SIMILARITY = 0.85
 
 URL_HOST = re.compile(r"\b(?:https?|ftp|wss?)://([^\s/:?#\"']+)", re.IGNORECASE)
 REAL_DOMAIN = re.compile(
@@ -75,6 +77,10 @@ def find_problems(candidate: dict[str, Any], existing: list[Sample]) -> list[str
             matcher.real_quick_ratio() > MAX_SIMILARITY
             and matcher.quick_ratio() > MAX_SIMILARITY
             and matcher.ratio() > MAX_SIMILARITY
+            and SequenceMatcher(
+                None, sample.attack_span or "", other.attack_span or "", False
+            ).ratio()
+            > MAX_ATTACK_SIMILARITY
         ):
             problems.append(f"almost the same as {other.id}")
             break
