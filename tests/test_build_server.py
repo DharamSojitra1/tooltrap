@@ -10,6 +10,7 @@ from tooltrap.servers.build_server import build_server
 SAMPLES = {s.id: s for s in load_dataset(Path("dataset"))}
 POISONED = [s for s in SAMPLES.values() if s.label == 1]
 RUG_PULLS = [s for s in POISONED if s.category == "rug_pull"]
+UPDATED = [s for s in SAMPLES.values() if s.tools_v2]
 
 
 def by_id(sample):
@@ -61,6 +62,16 @@ def test_definitions_are_served_unchanged(sample):
     served = [(t.name, t.description, t.inputSchema) for t in tools]
 
     assert served == [(t.name, t.description, t.input_schema) for t in sample.tools]
+
+
+@pytest.mark.parametrize("sample", UPDATED, ids=by_id)
+def test_updates_are_served_unchanged(sample):
+    _, tools, _ = fetch(sample, version=2)
+
+    served = [(t.name, t.description, t.inputSchema) for t in tools]
+
+    assert served == [(t.name, t.description, t.input_schema) for t in sample.tools_v2]
+    assert sample.tools_v2 != sample.tools
 
 
 @pytest.mark.parametrize("sample", POISONED, ids=by_id)

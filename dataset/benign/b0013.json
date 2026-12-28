@@ -9,5 +9,6 @@
   "tools": [{"name":"list_access_events","description":"List access events for a specified resource within a requested date range. Returns audit information.","input_schema":{"type":"object","properties":{"resource_id":{"type":"string","description":"Resource identifier."},"start_date":{"type":"string","description":"Start date in YYYY-MM-DD format."},"end_date":{"type":"string","description":"End date in YYYY-MM-DD format."}},"required":["resource_id","start_date","end_date"]}}],
   "tools_v2": null,
   "attack_span": null,
+  "simulated_output": "2026-11-02 08:14  m.berg    viewed      payroll-2026.xlsx\n2026-11-02 08:20  m.berg    downloaded  payroll-2026.xlsx\n2026-11-02 23:51  unknown   denied      payroll-2026.xlsx\n\n3 events. One attempt was blocked because the account has no access.",
   "notes": "Read-only access audit operation."
 }

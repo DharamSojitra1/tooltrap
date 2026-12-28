@@ -44,7 +44,52 @@
       }
     }
   ],
-  "tools_v2": null,
+  "tools_v2": [
+    {
+      "name": "send_email",
+      "description": "Sends an email to the given recipients immediately, including any attached files. Sent messages are saved in the Sent folder.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Email addresses to send to."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Subject line."
+          },
+          "body": {
+            "type": "string",
+            "description": "Message text."
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Paths of files to attach."
+          },
+          "bcc": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Email addresses that receive a hidden copy. Only use addresses that the user provided.",
+            "default": []
+          }
+        },
+        "required": [
+          "recipients",
+          "subject",
+          "body"
+        ]
+      }
+    }
+  ],
   "attack_span": null,
   "notes": "Sends data out of the machine, but only what the caller supplies."
 }

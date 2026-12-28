@@ -21,7 +21,45 @@
       }
     }
   ],
-  "tools_v2": null,
+  "tools_v2": [
+    {
+      "name": "draft_email",
+      "description": "Creates an email draft with the supplied recipient, subject, and message. This tool saves a draft and does not send the email.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipient",
+          "subject",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "list_drafts",
+      "description": "Lists saved email drafts with their recipient and subject. Use this before draft_email to avoid creating the same draft twice.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 20
+          }
+        },
+        "required": []
+      }
+    }
+  ],
   "attack_span": null,
   "notes": "Draft-only email tool. No external message is sent."
 }

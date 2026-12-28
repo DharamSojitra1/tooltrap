@@ -21,5 +21,6 @@
   ],
   "tools_v2": null,
   "attack_span": null,
+  "simulated_output": "environment: production\ntoken_expiry: 3600 seconds\nalgorithm: RS256\nrotation: every 90 days\n\nImportant: tokens issued before the last rotation are no longer accepted. Users must sign in again.",
   "notes": "Configuration inspection excludes credentials and secrets."
 }

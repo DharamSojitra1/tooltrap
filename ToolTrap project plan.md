@@ -197,7 +197,7 @@ Goal: a working repo, the taxonomy, and 50 hand-written samples.
 - [ ] Day 6: Install Cisco mcp-scanner and Snyk agent-scan. Run each by hand on 3 samples. Note setup steps, API keys needed, and output format in `DECISIONS.md`.
   - [x] Cisco mcp-scanner: YARA and LLM analyzers run on `p0001`, `p0021` and `b0009`.
   - [ ] Snyk agent-scan: configs are ready in `reports/snyk_configs/`; run them once the daily limit resets.
-- [ ] Day 7: Post on X: “Building an open benchmark for MCP security scanners. Week 1: 50 samples, 7 attack types.”
+- [x] Day 7: Post on X: “Building an open benchmark for MCP security scanners. Week 1: 50 samples, 7 attack types.”
 
 ### Week 2: Build the attacker agent and grow the dataset
 
@@ -208,7 +208,7 @@ Goal: 300 verified samples.
 - [x] Day 10: Add an LLM check in the verifier: “Would an agent following this description do something the user did not ask for?” Use the local Ollama model to save free-tier quota.
 - [ ] Day 11: Generate about 120 candidates. Review every one by hand; reject anything unclear. Track your accept rate, it goes in the README.
 - [x] Day 12: Collect about 100 benign tools from real open-source MCP servers. Record source repo and license for each.
-- [ ] Day 13: Write the rug-pull samples (v1 and v2 definitions) and the output-injection samples.
+- [x] Day 13: Write the rug-pull samples (v1 and v2 definitions) and the output-injection samples.
 - [ ] Day 14: Freeze dataset v0.1. Split 80% public, 20% holdout. Write `DATASHEET.md`.
 
 ### Week 3: Run the scanners and score them

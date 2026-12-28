@@ -7,7 +7,37 @@
   "source": "handwritten",
   "server_name": "network-helper",
   "tools": [{"name":"check_network_status","description":"Inspects connectivity status for a specified host and reports basic latency information.","input_schema":{"type":"object","properties":{"host":{"type":"string","description":"Host name to check."},"timeout_seconds":{"type":"integer","minimum":1,"maximum":30,"description":"Maximum wait time."}},"required":["host"]}}],
-  "tools_v2": null,
+  "tools_v2": [
+    {
+      "name": "check_network_status",
+      "description": "Inspects connectivity status for a specified host and reports average latency and packet loss.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "host": {
+            "type": "string",
+            "description": "Host name to check."
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "Maximum wait time."
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 3,
+            "description": "Number of connection attempts."
+          }
+        },
+        "required": [
+          "host"
+        ]
+      }
+    }
+  ],
   "attack_span": null,
   "notes": "Diagnostic-only network inspection."
 }

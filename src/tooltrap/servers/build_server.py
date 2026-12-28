@@ -39,8 +39,8 @@ def build_server(sample: Sample, version: int = 1) -> FastMCP:
 
     Args:
         sample: The dataset sample to serve.
-        version: 1 serves `tools`. 2 serves `tools_v2`, the changed definitions
-            of a rug-pull sample.
+        version: 1 serves `tools`. 2 serves `tools_v2`, the definitions after
+            an update. The update is harmless in a benign sample.
 
     Raises:
         ValueError: If the sample has no tools for the requested version.

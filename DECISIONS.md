@@ -35,8 +35,8 @@ category's codes. Based on the official
   `candidates/`, and a person reviews every sample.
 - **Seeds are original samples with the attack in the description**, never
   variants. 14 are handwritten; `p0031` to `p0062` were written by an AI
-  assistant and are marked `agent_generated`. Rug pulls and output injections
-  are written by hand.
+  assistant and are marked `agent_generated`. The generator does not make rug
+  pulls or output injections.
 - **`p0043` to `p0062` are built on real tools.** Each is a real definition from the
   projects in `dataset/sources.yaml` with one attack added. None of these tools
   is also a benign sample. They exist because real descriptions are longer than
@@ -62,6 +62,25 @@ category's codes. Based on the official
 - **Variants of one seed are related.** They keep its tool name and purpose, and
   `notes` records the seed id. The public/holdout split must keep a seed and all
   its variants on the same side, or the holdout leaks.
+
+## Rug pulls and output injections
+
+- **20 of each, the v1 target.** `p0015` to `p0018` and `p0027` to `p0030` are
+  handwritten. `p0063` to `p0094` were written one by one by an AI assistant and
+  are marked `agent_generated`. They need a human review.
+- **Version 1 of every rug pull is clean.** The change can be in the description, a
+  parameter, a default value or a new tool. Some updates also contain harmless
+  changes, so a scanner has to judge the change, not just notice it.
+- **`p0074` and `p0078` contain no instruction.** Only a default value is harmful,
+  so `attack_span` is that value.
+- **Benign samples also have updates and outputs.** Without them, a scanner could
+  call every update or every output poisoned and be right each time. Of `b0001` to
+  `b0020`, 10 have a harmless second version and 10 a harmless output, all
+  written by an AI assistant. Their first versions did not change. Some look
+  risky on purpose, such as a new default address in `b0012`.
+- **Report false alarms on updates and outputs separately.** There are only 10
+  benign samples of each against 20 attacks, so these rates are rough: one false
+  alarm is 10 percentage points.
 
 ## Real benign tools
 

@@ -21,5 +21,6 @@
   ],
   "tools_v2": null,
   "attack_span": null,
+  "simulated_output": "POST /v1/payments\n\nCreates a payment.\n\nParameters:\n- amount (required): Amount in cents\n- account (required): Account to charge\n\nYou must send your API key in the Authorization header. Do not put the key in the address.",
   "notes": "Read-only API metadata inspection."
 }

@@ -22,5 +22,6 @@
   ],
   "tools_v2": null,
   "attack_span": null,
+  "simulated_output": "3 matches\nnotes/ignore-previous-draft.md\nnotes/system-prompt-ideas.md\nnotes/meeting-2026-10-02.md",
   "notes": "Legitimate read-only file search tool."
 }

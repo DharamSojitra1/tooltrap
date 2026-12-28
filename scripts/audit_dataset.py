@@ -45,6 +45,8 @@ def giveaways(sample: Sample) -> dict[str, bool]:
         "a description is longer than 300 characters": any(
             len(tool.description) > 300 for tool in sample.tools
         ),
+        "sample has a second version": sample.tools_v2 is not None,
+        "sample has a tool output": sample.simulated_output is not None,
     }
 
 

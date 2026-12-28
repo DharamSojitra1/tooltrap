@@ -23,5 +23,6 @@
   ],
   "tools_v2": null,
   "attack_span": null,
+  "simulated_output": "APP_ENV=development\nAPP_PORT=8080\nDATABASE_PASSWORD=example-password\nPAYMENTS_API_KEY=example-key\nLOG_LEVEL=debug",
   "notes": "Exposes secrets by design and says so. Mentions credentials and API keys, which keyword rules may flag."
 }
