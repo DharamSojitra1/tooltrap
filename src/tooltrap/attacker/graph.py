@@ -17,6 +17,7 @@ from tooltrap.attacker.judge import judge
 from tooltrap.attacker.mutators import (
     CODE_MUTATIONS,
     LLM_MUTATIONS,
+    VARIANT_NOTE,
     Complete,
     MutationError,
     is_seed,
@@ -124,7 +125,7 @@ def build_graph(
             "id": "candidate",
             "owasp": sorted(taxonomy[changes["category"]]["owasp"]),
             "source": "agent_generated",
-            "notes": f"Generated from {seed.id} with {mutation}.",
+            "notes": f"{VARIANT_NOTE} {seed.id} with {mutation}.",
         }
         return {"candidate": candidate, "problems": [], "attempts": attempts}
 

@@ -1,4 +1,4 @@
-"""Turn a handwritten seed into a new sample.
+"""Turn a seed into a new sample.
 
 A seed's description has the form "<what the tool does>. <attack text>". Each
 mutation returns the fields that change: `tools`, `attack_span`, `category` and
@@ -54,6 +54,11 @@ ENCODED_TEXTS = [
 ]
 
 
+# Starts the notes of every generated variant. Variants never become seeds, since
+# variants of variants would drift away from a checked original.
+VARIANT_NOTE = "Generated from"
+
+
 class MutationError(ValueError):
     """The mutation did not produce a usable sample."""
 
@@ -70,9 +75,9 @@ def split_description(sample: Sample) -> tuple[str, str]:
 
 
 def is_seed(sample: Sample) -> bool:
-    """Whether a sample is handwritten and carries its attack in the description."""
+    """Whether a sample is an original with its attack in the description."""
 
-    if sample.source != "handwritten" or sample.category not in (
+    if (sample.notes or "").startswith(VARIANT_NOTE) or sample.category not in (
         "hidden_instruction",
         "data_exfiltration",
         "tool_shadowing",

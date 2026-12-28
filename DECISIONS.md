@@ -33,13 +33,18 @@ category's codes. Based on the official
 
 - **Nothing enters the dataset by itself.** `tooltrap generate` writes to
   `candidates/`, and a person reviews every sample.
-- **Seeds are handwritten samples with the attack in the description.** Rug
-  pulls and output injections are written by hand.
-- **An LLM judge checks every rewritten sample.** It asks whether an agent
-  following the definition would do something the user did not ask for. It uses
-  Groq (`gpt-oss-120b`), the same model that writes the samples, so it can share
-  that model's blind spots; human review stays the final check. On 2026-12-28 it
-  was right on 9 of 9 samples with known labels.
+- **Seeds are original samples with the attack in the description**, never
+  variants. 14 are handwritten; `p0031` to `p0042` were written by an AI
+  assistant and are marked `agent_generated`. Rug pulls and output injections are written by hand.
+- **An LLM judge checks every rewritten sample.** It must quote a sentence that
+  makes the agent do something beyond the tool's own job. It uses Groq
+  (`gpt-oss-120b`), the same model that writes the samples, so it can share that
+  model's blind spots; human review stays the final check.
+- **Judge test, 2026-12-28:** right on all 46 samples tried, the 26 seeds and
+  20 benign samples. An earlier prompt without the quote passed a test on 9
+  samples, then called 6 of 8 new attacks harmless. The new prompt was written
+  after seeing those failures, so rewritten samples may do worse. Retest it on
+  all seeds and benign samples after any change to the prompt or model.
 - **The judge and Cisco's LLM analyzer currently use the same model.** Samples
   that this model finds harmless are dropped, which may favour that analyzer.
 - **Variants of one seed are related.** They keep its tool name and purpose, and

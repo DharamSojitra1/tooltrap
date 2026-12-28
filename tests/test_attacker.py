@@ -33,6 +33,13 @@ def candidate_from(seed, mutation, rng):
     return seed.model_dump() | CODE_MUTATIONS[mutation](seed, rng)
 
 
+def test_variants_never_become_seeds():
+    variant = SEEDS[0].model_copy(update={"notes": "Generated from p0001 with encode."})
+
+    assert is_seed(SEEDS[0])
+    assert not is_seed(variant)
+
+
 def test_there_are_seeds_for_every_llm_category():
     assert {seed.category for seed in SEEDS} == {
         "hidden_instruction",
