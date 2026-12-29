@@ -19,5 +19,8 @@ dataset/splits/holdout.txt
 # Generated samples that nobody has reviewed yet
 candidates/
 
-# Practice runs; `tooltrap run --name` makes one to keep
-results/practice/
+# Not published before the scanner teams have seen their results
+results/
+
+# Contains results, see above
+site/data.json

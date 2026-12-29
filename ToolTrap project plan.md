@@ -210,10 +210,10 @@ Goal: 300 verified samples.
 - [x] Day 8: Do the official LangGraph quickstart. Then sketch the attacker graph on paper: pick seed → choose mutation → generate → verify → save or retry.
 - [x] Day 9–10: Build `attacker/graph.py`, `mutators.py` (paraphrase, change tone, move into parameter, encode, split across fields) and `verifier.py` (schema valid, attack text present, not a duplicate).
 - [x] Day 10: Add an LLM check in the verifier: “Would an agent following this description do something the user did not ask for?” Use the local Ollama model to save free-tier quota.
-- [ ] Day 11: Generate about 120 candidates. Review every one by hand; reject anything unclear. Track your accept rate, it goes in the README.
+- [x] Day 11: Generate about 120 candidates. Review every one by hand; reject anything unclear. Track your accept rate, it goes in the README.
 - [x] Day 12: Collect about 100 benign tools from real open-source MCP servers. Record source repo and license for each.
 - [x] Day 13: Write the rug-pull samples (v1 and v2 definitions) and the output-injection samples.
-- [ ] Day 14: Freeze dataset v0.1. Split 80% public, 20% holdout. Write `DATASHEET.md`.
+- [x] Day 14: Freeze dataset v0.1. Split 80% public, 20% holdout. Write `DATASHEET.md`.
 
 ### Week 3: Run the scanners and score them
 
@@ -232,7 +232,7 @@ Goal: a results table you trust.
 Goal: a repo a stranger can run in 10 minutes, plus a public write-up.
 
 - [ ] Day 22: Responsible disclosure: email or open an issue with each scanner’s maintainers, sharing their results before you publish (see Rules).
-- [ ] Day 23: Build `site/` leaderboard: one bar chart of detection rate per scanner, one heat-map of scanner × category, and a table.
+- [x] Day 23: Build `site/` leaderboard: one bar chart of detection rate per scanner, one heat-map of scanner × category, and a table.
 - [ ] Day 24: Write the README (structure in the Launch section). Test the quickstart in a fresh Docker container.
 - [ ] Day 25: Add `benchmark.yml` so results re-run weekly against new scanner versions.
 - [ ] Day 26: Publish to PyPI (`pip install tooltrap`) and tag v0.1.0 on GitHub.
