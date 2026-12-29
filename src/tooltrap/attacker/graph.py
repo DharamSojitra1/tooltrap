@@ -5,6 +5,7 @@ pick_seed -> choose_mutation -> generate -> verify -> judge -> save
                                    +-- retry --+---------+
 """
 
+import csv
 import random
 from collections import Counter
 from pathlib import Path
@@ -168,8 +169,13 @@ def build_graph(
 
     def save(state: State) -> State:
         candidates_dir.mkdir(parents=True, exist_ok=True)
-        # Also counts candidates that a review moved to a subfolder.
-        numbers = [int(path.stem[1:]) for path in candidates_dir.rglob("c*.json")]
+        # Also counts reviewed candidates, so the review log never repeats an id.
+        used = [path.stem for path in candidates_dir.rglob("c*.json")]
+        log = dataset_dir / "reviews.csv"
+        if log.exists():
+            with log.open(encoding="utf-8", newline="") as file:
+                used += [row["candidate"] for row in csv.DictReader(file)]
+        numbers = [int(name[1:]) for name in used]
         sample_id = f"c{max(numbers, default=0) + 1:04}"
         sample = Sample.model_validate(state["candidate"] | {"id": sample_id})
 

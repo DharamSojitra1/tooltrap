@@ -1,3 +1,4 @@
+import csv
 import json
 import random
 import shutil
@@ -283,7 +284,10 @@ def test_graph_saves_candidates_outside_the_dataset(tmp_path):
 
     # A run may end in a rejected duplicate, but most must succeed.
     assert len(names) >= 8
-    assert names == [f"c{n:04}.json" for n in range(1, len(names) + 1)]
+    # Numbers continue after the ones in the review log.
+    with (DATASET / "reviews.csv").open(encoding="utf-8", newline="") as file:
+        last = max(int(row["candidate"][1:]) for row in csv.DictReader(file))
+    assert names == [f"c{last + n:04}.json" for n in range(1, len(names) + 1)]
     assert {s.source for s in load_candidates(tmp_path)} == {"agent_generated"}
     assert sorted(DATASET.rglob("*")) == before
 

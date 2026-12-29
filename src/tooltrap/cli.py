@@ -9,11 +9,12 @@ import typer
 
 from tooltrap.loader import load_dataset
 from tooltrap.runner import run_scanner
-from tooltrap.scanners import SCANNERS
+from tooltrap.scanners import SCANNERS, USES_DAILY_LIMIT
 from tooltrap.scanners.base import targets
 from tooltrap.scanners.docker_scanner import ScannerError
 from tooltrap.scoring.report import build_report, describe
 from tooltrap.servers.build_server import build_server
+from tooltrap.splits import split_samples
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 DATASET_DIR = PROJECT_DIR / "dataset"
@@ -120,12 +121,12 @@ def run(
     """
     Run scanners on the dataset and save the results.
 
-    Without --scanner, every scanner runs except llm-judge, which uses up a
-    daily limit. Scans that are already saved are not repeated.
+    Without --scanner, every scanner runs except llm-judge and cisco-llm,
+    which use up a daily limit. Scans that are already saved are not repeated.
     """
 
     run_dir = _run_dir(name)
-    names = scanner or [key for key in SCANNERS if key != "llm-judge"]
+    names = scanner or [key for key in SCANNERS if key not in USES_DAILY_LIMIT]
     if unknown := set(names) - set(SCANNERS):
         raise typer.BadParameter(f"unknown scanner: {', '.join(sorted(unknown))}")
 
@@ -191,7 +192,9 @@ def report(
     if not run_dir.is_dir():
         raise typer.BadParameter(f"there is no run named {name}")
 
-    result, problems = build_report(run_dir, load_dataset(DATASET_DIR))
+    samples = load_dataset(DATASET_DIR)
+    splits = split_samples(DATASET_DIR, samples)
+    result, problems = build_report(run_dir, samples, splits)
     for key, scanner in result.scanners.items():
         typer.echo(describe(key, scanner) + "\n")
     for key, problem in problems.items():

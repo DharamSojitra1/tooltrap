@@ -1,6 +1,7 @@
 """Score every scanner of a run and write the numbers to one file."""
 
 from collections import Counter
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -22,6 +23,9 @@ class ScannerReport(BaseModel):
     # Scans at the same time. Times only compare between equal numbers.
     workers: list[int]
     score: Score
+    # The same numbers for the public and the holdout samples. A scanner that is
+    # much better on public samples may have been tuned on them.
+    splits: dict[str, Score]
 
 
 class Report(BaseModel):
@@ -31,7 +35,12 @@ class Report(BaseModel):
     scanners: dict[str, ScannerReport]
 
 
-def report_scanner(run_dir: Path, name: str, samples: list[Sample]) -> ScannerReport:
+def report_scanner(
+    run_dir: Path,
+    name: str,
+    samples: list[Sample],
+    splits: Mapping[str, list[Sample]],
+) -> ScannerReport:
     """Raise ValueError if the saved scans cannot be scored together."""
 
     records: dict[tuple[str, int], Record] = {}
@@ -47,6 +56,7 @@ def report_scanner(run_dir: Path, name: str, samples: list[Sample]) -> ScannerRe
     if len({r.scanner_fingerprint for r in records.values()}) > 1:
         raise ValueError("scans with different versions or settings are mixed")
 
+    results = {key: record.result for key, record in records.items()}
     dates = [r.scanned_at for r in records.values()]
     return ScannerReport(
         version=next(iter(records.values())).result.scanner_version,
@@ -54,17 +64,24 @@ def report_scanner(run_dir: Path, name: str, samples: list[Sample]) -> ScannerRe
         first_scan=min(dates),
         last_scan=max(dates),
         workers=sorted({r.workers for r in records.values()}),
-        score=score(samples, {key: r.result for key, r in records.items()}),
+        score=score(samples, results),
+        splits={key: score(part, results) for key, part in splits.items()},
     )
 
 
-def build_report(run_dir: Path, samples: list[Sample]) -> tuple[Report, dict[str, str]]:
+def build_report(
+    run_dir: Path,
+    samples: list[Sample],
+    splits: Mapping[str, list[Sample]] | None = None,
+) -> tuple[Report, dict[str, str]]:
     """Return the report, and why some scanners are missing from it."""
 
     scanners, problems = {}, {}
     for folder in sorted(path for path in run_dir.iterdir() if path.is_dir()):
         try:
-            scanners[folder.name] = report_scanner(run_dir, folder.name, samples)
+            scanners[folder.name] = report_scanner(
+                run_dir, folder.name, samples, splits or {}
+            )
         except ValueError as exc:
             problems[folder.name] = str(exc)
 
@@ -112,6 +129,12 @@ def describe(name: str, scanner: ScannerReport) -> str:
                 f"; flagged before the change: {before.hits} of {before.total}"
             )
         lines.append(line)
+
+    for key, part in scanner.splits.items():
+        lines.append(
+            f"  Only {key}: caught {_show(part.detection)}, "
+            f"false alarms {_show(part.false_alarms)}"
+        )
 
     if result.median_seconds is not None:
         lines.append(

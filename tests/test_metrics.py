@@ -157,6 +157,7 @@ class Fake(Scanner):
 def command(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "RESULTS_DIR", tmp_path)
     monkeypatch.setattr(cli, "load_dataset", lambda _: EXAMPLE)
+    monkeypatch.setattr(cli, "DATASET_DIR", tmp_path / "dataset")
 
     def scan(samples, name="fake"):
         list(run_scanner(name, Fake, samples, tmp_path / "practice"))
@@ -181,6 +182,24 @@ def test_report_command_writes_the_numbers(command):
     assert data["dataset"] == {"benign": 4, "obfuscated": 2, "rug_pull": 3}
     assert data["scanners"]["fake"]["score"]["detection"]["hits"] == 3
     assert data["scanners"]["fake"]["reads_outputs"] is False
+
+
+def test_report_scores_the_holdout_separately(command, tmp_path):
+    scan, report, path = command
+    scan(EXAMPLE)
+    (tmp_path / "dataset" / "splits").mkdir(parents=True)
+    public = tmp_path / "dataset" / "splits" / "public.txt"
+    public.write_text("p1\np3\np4\nb1\nb3\n", encoding="utf-8")
+
+    result = report()
+
+    assert result.exit_code == 0, result.output
+    splits = json.loads(path.read_text(encoding="utf-8"))["scanners"]["fake"]["splits"]
+    assert splits["public"]["detection"]["hits"] == 2
+    assert splits["public"]["detection"]["total"] == 3
+    assert splits["holdout"]["detection"]["hits"] == 1
+    assert splits["holdout"]["detection"]["total"] == 2
+    assert "Only holdout: caught 1 of 2" in result.output
 
 
 def test_report_ignores_scans_of_a_changed_sample(command):
