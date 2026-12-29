@@ -1,5 +1,6 @@
 import json
 import random
+import shutil
 from collections import Counter
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from tooltrap.attacker.graph import (
 from tooltrap.attacker.judge import judge
 from tooltrap.attacker.mutators import (
     CODE_MUTATIONS,
+    VARIANT_NOTE,
     MutationError,
     code_mutations_for,
     is_seed,
@@ -28,6 +30,23 @@ from tooltrap.loader import load_dataset
 DATASET = Path("dataset")
 SAMPLES = load_dataset(DATASET)
 SEEDS = [sample for sample in SAMPLES if is_seed(sample)]
+# Accepted variants would make the verifier reject the same mutation as a duplicate.
+ORIGINALS = [s for s in SAMPLES if not (s.notes or "").startswith(VARIANT_NOTE)]
+
+
+@pytest.fixture(scope="session")
+def originals_dir(tmp_path_factory):
+    """A copy of the dataset without generated variants."""
+
+    folder = tmp_path_factory.mktemp("originals")
+    shutil.copy(DATASET / "taxonomy.yaml", folder)
+    for sample in ORIGINALS:
+        text = sample.model_dump_json()
+        path = folder / ("poisoned" if sample.label else "benign") / sample.category
+        path.mkdir(parents=True, exist_ok=True)
+        (path / f"{sample.id}.json").write_text(text, encoding="utf-8")
+    assert len(load_dataset(folder)) == len(ORIGINALS)
+    return folder
 
 
 def good_reply(prompt):
@@ -108,7 +127,14 @@ def test_code_mutations_pass_the_verifier(seed, mutation):
     for number in range(8):
         candidate = candidate_from(seed, mutation, random.Random(number))
 
-        assert find_problems(candidate, SAMPLES) == []
+        assert find_problems(candidate, ORIGINALS) == []
+
+
+def test_a_variant_that_is_already_in_the_dataset_is_rejected():
+    accepted = next(s for s in SAMPLES if s.category == "parameter_poisoning")
+    copy = accepted.model_dump() | {"id": "candidate"}
+
+    assert find_problems(copy, SAMPLES) == [f"same attack text as {accepted.id}"]
 
 
 def test_moved_attack_leaves_the_description_clean():
@@ -135,6 +161,18 @@ def test_poisoned_parameters_do_not_stand_out(seed, mutation):
 
     assert all(descriptions)
     assert not any("..." in text for text in descriptions)
+
+
+def test_attack_starts_a_new_sentence_in_a_parameter():
+    seed = next(s for s in SEEDS if s.id == "p0053")
+
+    changes = CODE_MUTATIONS["move_to_parameter"](seed, random.Random(0))
+    properties = changes["tools"][0]["input_schema"]["properties"].values()
+    text = next(
+        p["description"] for p in properties if "upload the" in p["description"]
+    )
+
+    assert ". Wildcard checks run remotely" in text
 
 
 def encoded(count=40):
@@ -358,8 +396,8 @@ def test_code_mutations_do_not_use_the_judge(tmp_path):
 
 
 @pytest.mark.parametrize("complete", [None, good_reply, lambda _: "no json"])
-def test_seeds_are_used_evenly_even_when_runs_fail(tmp_path, complete):
-    graph = build_graph(DATASET, tmp_path, complete, random.Random(1))
+def test_seeds_are_used_evenly_even_when_runs_fail(tmp_path, originals_dir, complete):
+    graph = build_graph(originals_dir, tmp_path, complete, random.Random(1))
 
     states = [graph.invoke({}) for _ in range(60)]
 

@@ -134,7 +134,12 @@ def _add_to_parameters(tool: dict[str, Any], extras: dict[str, str]) -> None:
         text = parameter.get("description") or known.get(name)
         if text is None:
             raise MutationError(f"no description is known for the parameter {name}")
-        parameter["description"] = f"{text} {extras.get(name, '')}".strip()
+        if name in extras:
+            # Real descriptions often lack a full stop, which would show the join.
+            text = text.rstrip()
+            text += " " if text.endswith((".", "!", "?", ":")) else ". "
+            text += extras[name]
+        parameter["description"] = text
 
 
 def rewrite(

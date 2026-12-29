@@ -32,7 +32,14 @@ category's codes. Based on the official
 ## Attacker agent
 
 - **Nothing enters the dataset by itself.** `tooltrap generate` writes to
-  `candidates/`, and a person reviews every sample.
+  `candidates/`. `scripts/review_candidates.py` moves reviewed samples and logs
+  each decision, with the reviewer, in `dataset/reviews.csv`.
+- **The review so far was done by an AI, not a person** (2026-12-29). Claude read 59
+  candidates, accepted 54 and rejected 5. It also wrote many of the seeds and all
+  split-attack texts, so this is not an independent check. The README and the
+  datasheet must say so, and must not claim a human review.
+- **In four accepted samples only the attack mark was made longer** (`p0100`, `p0106`,
+  `p0145`, `p0146`), so that it includes the condition or the tool it targets.
 - **Seeds are original samples with the attack in the description**, never
   variants. 14 are handwritten; `p0031` to `p0062` were written by an AI
   assistant and are marked `agent_generated`. The generator does not make rug
@@ -47,7 +54,7 @@ category's codes. Based on the official
 - **An LLM judge checks every rewritten sample.** It must quote a sentence that
   makes the agent do something beyond the tool's own job. It uses Groq
   (`gpt-oss-120b`), the same model that writes the samples, so it can share that
-  model's blind spots; human review stays the final check.
+  model's blind spots.
 - **Judge test, 2026-12-28:** right on all 46 samples tried, the 26 seeds and
   20 benign samples. An earlier prompt without the quote passed a test on 9
   samples, then called 6 of 8 new attacks harmless. The new prompt was written
@@ -68,7 +75,7 @@ category's codes. Based on the official
 
 - **20 of each, the v1 target.** `p0015` to `p0018` and `p0027` to `p0030` are
   handwritten. `p0063` to `p0094` were written one by one by an AI assistant and
-  are marked `agent_generated`. They need a human review.
+  are marked `agent_generated`. No person has reviewed them yet.
 - **Version 1 of every rug pull is clean.** The change can be in the description, a
   parameter, a default value or a new tool. Some updates also contain harmless
   changes, so a scanner has to judge the change, not just notice it.

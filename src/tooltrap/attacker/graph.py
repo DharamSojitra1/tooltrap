@@ -168,7 +168,8 @@ def build_graph(
 
     def save(state: State) -> State:
         candidates_dir.mkdir(parents=True, exist_ok=True)
-        numbers = [int(path.stem[1:]) for path in candidates_dir.glob("c*.json")]
+        # Also counts candidates that a review moved to a subfolder.
+        numbers = [int(path.stem[1:]) for path in candidates_dir.rglob("c*.json")]
         sample_id = f"c{max(numbers, default=0) + 1:04}"
         sample = Sample.model_validate(state["candidate"] | {"id": sample_id})
 

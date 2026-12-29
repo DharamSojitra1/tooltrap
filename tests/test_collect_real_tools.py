@@ -136,6 +136,17 @@ def test_clean_keeps_a_parameter_called_title():
     assert collect.clean(schema) == {"properties": {"title": {"type": "x"}}}
 
 
+def test_notices_count_the_poisoned_copies():
+    notices = Path("dataset/THIRD_PARTY.md").read_text(encoding="utf-8")
+    poisoned = [s for s in load_dataset(Path("dataset")) if s.label == 1]
+
+    for row in notices.splitlines():
+        if row.startswith("| ["):
+            repo = row[3 : row.index("]")]
+            copies = sum(f"github.com/{repo}/" in (s.notes or "") for s in poisoned)
+            assert row.endswith(f"| {copies} |"), repo
+
+
 def test_every_real_tool_names_its_source_and_license():
     sources = yaml.safe_load(Path("dataset/sources.yaml").read_text(encoding="utf-8"))
     real = [s for s in load_dataset(Path("dataset")) if s.source == "real_tool"]
