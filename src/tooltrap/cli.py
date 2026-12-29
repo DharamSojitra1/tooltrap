@@ -1,11 +1,14 @@
 import random
+from collections import Counter
 from functools import partial
 from pathlib import Path
+from statistics import median
 from typing import Annotated
 
 import typer
 
 from tooltrap.loader import load_dataset
+from tooltrap.runner import run_scanner
 from tooltrap.scanners import SCANNERS
 from tooltrap.scanners.base import targets
 from tooltrap.scanners.docker_scanner import ScannerError
@@ -14,6 +17,7 @@ from tooltrap.servers.build_server import build_server
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 DATASET_DIR = PROJECT_DIR / "dataset"
 CANDIDATES_DIR = PROJECT_DIR / "candidates"
+RESULTS_DIR = PROJECT_DIR / "results"
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -88,6 +92,88 @@ def scan(
             typer.echo(f"  {result.error}")
 
     if failed:
+        raise typer.Exit(1)
+
+
+@app.command()
+def run(
+    scanner: Annotated[
+        list[str] | None,
+        typer.Option(help=f"Repeat for several. One of: {', '.join(SCANNERS)}."),
+    ] = None,
+    sample: Annotated[
+        list[str] | None, typer.Option(help="Only this sample. Repeat for several.")
+    ] = None,
+    name: Annotated[
+        str, typer.Option(help="Folder in results/. Use the same name to continue.")
+    ] = "practice",
+    workers: Annotated[int, typer.Option(min=1, help="Scans at the same time.")] = 4,
+) -> None:
+    """
+    Run scanners on the dataset and save the results.
+
+    Without --scanner, every scanner runs except llm-judge, which uses up a
+    daily limit. Scans that are already saved are not repeated.
+    """
+
+    names = scanner or [key for key in SCANNERS if key != "llm-judge"]
+    if unknown := set(names) - set(SCANNERS):
+        raise typer.BadParameter(f"unknown scanner: {', '.join(sorted(unknown))}")
+    # A path could write outside results/.
+    if name in ("", ".", "..") or Path(name).name != name:
+        raise typer.BadParameter("the name must be a plain folder name")
+
+    samples = load_dataset(DATASET_DIR)
+    if sample:
+        if unknown := set(sample) - {item.id for item in samples}:
+            raise typer.BadParameter(f"unknown sample: {', '.join(sorted(unknown))}")
+        samples = [item for item in samples if item.id in sample]
+
+    complete = True
+    for key in dict.fromkeys(names):
+        results, new = [], 0
+        total = None
+        try:
+            for step in run_scanner(
+                key, SCANNERS[key], samples, RESULTS_DIR / name, workers
+            ):
+                results.append(step.result)
+                total = step.total
+                if not step.new:
+                    continue
+                new += 1
+                result = step.result
+                typer.echo(
+                    f"[{step.done}/{step.total}] {key} {result.sample_id} "
+                    f"v{result.version}: {result.error or result.status}"
+                )
+        except ScannerError as exc:
+            typer.echo(f"{key}: could not start: {exc}")
+            complete = False
+            continue
+        except ImportError:
+            typer.echo(f"{key}: needs an extra: uv sync --extra attacker")
+            complete = False
+            continue
+
+        count = Counter(result.status for result in results)
+        # total stays None if there was nothing to scan.
+        missing = (total or 0) - len(results)
+        complete = complete and not missing and not count["error"]
+        typer.echo(
+            f"{key}: {count['flagged']} flagged, {count['safe']} safe, "
+            f"{count['error']} errors, {missing} not scanned. "
+            f"{new} new, {len(results) - new} saved earlier."
+            + (
+                f" Median {median(r.seconds for r in results):.1f} s per scan."
+                if results
+                else ""
+            )
+        )
+
+    typer.echo(f"Results: {RESULTS_DIR / name}")
+    if not complete:
+        typer.echo("Not complete. Run the same command again to continue.")
         raise typer.Exit(1)
 
 

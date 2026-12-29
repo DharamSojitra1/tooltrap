@@ -98,6 +98,15 @@ class DockerScanner(Scanner):
         super().__init__()
         _build(self.image)
 
+    def files(self) -> list[Path]:
+        docker = PROJECT_DIR / "docker"
+        return [
+            *super().files(),
+            Path(__file__),
+            docker / f"{self.image}.Dockerfile",
+            docker / "mcp.json",
+        ]
+
     @abstractmethod
     def parse(
         self, report: dict[str, Any], tools: list[ToolDefinition]
@@ -143,11 +152,13 @@ class DockerScanner(Scanner):
             _docker("kill", name)
             raise ScannerError(f"no result after {TIMEOUT_SECONDS} seconds") from exc
 
+        self.raw = result.stdout
         try:
             report = first_json(result.stdout)
         except ScannerError as exc:
             # Scanners also exit with an error code when they find something, so
             # the code only helps to explain a missing report.
+            self.raw += result.stderr
             detail = f"exit code {result.returncode}: {result.stderr.strip()[-200:]}"
             raise ScannerError(f"{exc} ({detail})") from exc
 

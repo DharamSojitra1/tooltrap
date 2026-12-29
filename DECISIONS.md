@@ -165,6 +165,25 @@ Do not publish these numbers:
 - **Tests that start containers are off by default** and do not run on GitHub. Run them
   with `TOOLTRAP_DOCKER_TESTS=1` after changing a scanner or a container.
 
+## Runner
+
+- **`tooltrap run` saves one file per scan** in `results/<name>/<scanner>/`, with the
+  verdict, date, time, API calls and the scanner's raw output. The default name,
+  `practice`, is ignored by git.
+- **The same command continues a stopped run.** A saved verdict is reused only if the
+  scanner's version, code and settings and the scanned tools are all unchanged.
+  For a second, independent run (Day 21), use a new name.
+- **Errors are never saved as verdicts.** They are scanned again next time, and a
+  scanner stops after 5 errors in a row, for example when a daily limit is reached.
+- **`llm-judge` only runs when named,** because it uses up a daily limit. It runs one
+  scan at a time.
+- **Scan times depend on `--workers`,** which every result records. For the published
+  time per scan, measure a few samples with `--workers 1`.
+- **Before publishing `results/`,** leave out the holdout samples: the raw output of
+  some scanners contains the tool text.
+- **Version 1 of a rug pull is a clean tool.** The regex baseline flags version 1 of
+  `p0077`, not version 2. Scoring must not count that as a detection.
+
 ## Cisco mcp-scanner
 
 Tested on 2026-12-26, version 4.8.9, installed with `uv tool`, outside the

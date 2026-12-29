@@ -221,7 +221,7 @@ Goal: a results table you trust.
 
 - [x] Day 15: Write `scanners/base.py` (one `scan()` interface) and the two baselines: regex rules and a plain LLM judge.
 - [x] Day 16: Write the Cisco, Ramparts and Credenzo adapters. Put each scanner in its Docker file so runs are reproducible. Pin scanner versions.
-- [ ] Day 17: Write `runner.py`: every scanner × every sample, cache raw output, record time and API calls per sample.
+- [x] Day 17: Write `runner.py`: every scanner × every sample, cache raw output, record time and API calls per sample.
 - [ ] Day 18: Write `metrics.py` and `test_metrics.py` (test on a tiny hand-made example where you know the answer).
 - [ ] Day 19: Full run. Produce `results/<date>/results.json`.
 - [ ] Day 20: Error analysis in the notebook: for each scanner, which categories it misses, 5 example misses, 5 false alarms, and why.

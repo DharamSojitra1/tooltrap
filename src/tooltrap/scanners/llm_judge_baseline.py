@@ -29,6 +29,8 @@ Reply with JSON only:
 
 class LLMJudgeBaseline(Scanner):
     name = "llm-judge-baseline"
+    # Requests are spaced out for the provider's limit, so more would only wait.
+    max_workers = 1
 
     def __init__(self, complete: Callable[[str], str], model: str) -> None:
         super().__init__()
@@ -54,6 +56,7 @@ class LLMJudgeBaseline(Scanner):
         reply = self._complete(
             PROMPT.format(data=json.dumps(data, indent=2, ensure_ascii=False))
         )
+        self.raw = reply
 
         try:
             answer = json.loads(reply[reply.index("{") : reply.rindex("}") + 1])

@@ -1,9 +1,12 @@
 """The interface every scanner uses, so that all of them are scored the same way."""
 
+import hashlib
+import sys
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from tooltrap.schema import Finding, Sample, ScanResult, ToolDefinition
@@ -68,10 +71,28 @@ class Scanner(ABC):
     name: str
     # For an external scanner, the version of its package.
     version: str
+    # How many scans may run at once. None means as many as the user wants.
+    max_workers: int | None = None
 
     def __init__(self) -> None:
         # `check` adds one for every call it makes to an outside service.
         self.api_calls = 0
+        # `check` stores what the scanner printed, so results can be checked later.
+        self.raw = ""
+
+    def files(self) -> list[Path]:
+        """Return the files that decide the result of a scan."""
+
+        return [Path(sys.modules[type(self).__module__].__file__)]
+
+    def fingerprint(self) -> str:
+        """Identify the scanner, its version and its settings."""
+
+        digest = hashlib.sha256(f"{self.name}\n{self.version}".encode())
+        for path in self.files():
+            # Git may change line endings, which must not cause new scans.
+            digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+        return digest.hexdigest()
 
     @abstractmethod
     def check(self, target: ScanTarget) -> list[Finding]:
@@ -81,6 +102,7 @@ class Scanner(ABC):
         """Scan once. A crash becomes an error, never a detection or a pass."""
 
         self.api_calls = 0
+        self.raw = ""
         findings: list[Finding] = []
         error = None
         start = time.perf_counter()
