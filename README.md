@@ -45,7 +45,7 @@ server.
 | **Benign** | **120** | Clean tools, 100 of them from real open-source projects |
 
 The samples contain no working payloads, and all attack addresses use the reserved
-domain `example.invalid`. Read the [datasheet](dataset/DATASHEET.md) for how the
+domain `example.invalid`. Read the [datasheet](https://github.com/DharamSojitra1/tooltrap/blob/main/dataset/DATASHEET.md) for how the
 samples were made and checked.
 
 ## Scanners
@@ -77,7 +77,7 @@ permission.
 - A failed scan is an error. It is never counted as caught or missed.
 - 60 samples are held out and scored separately.
 
-[DECISIONS.md](DECISIONS.md) explains these rules.
+[DECISIONS.md](https://github.com/DharamSojitra1/tooltrap/blob/main/DECISIONS.md) explains these rules.
 
 ## Limitations
 
@@ -95,6 +95,6 @@ Do not change samples or rules to suit a scanner.
 
 ## License
 
-Code: [MIT](LICENSE). Dataset: [CC BY 4.0](dataset/LICENSE), except the text copied from
+Code: [MIT](https://github.com/DharamSojitra1/tooltrap/blob/main/LICENSE). Dataset: [CC BY 4.0](https://github.com/DharamSojitra1/tooltrap/blob/main/dataset/LICENSE), except the text copied from
 other projects, which keeps its own license
-([list](dataset/THIRD_PARTY.md)).
+([list](https://github.com/DharamSojitra1/tooltrap/blob/main/dataset/THIRD_PARTY.md)).

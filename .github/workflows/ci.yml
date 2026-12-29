@@ -17,3 +17,6 @@ jobs:
       - run: uv run --all-extras ruff check .
       - run: uv run --all-extras ruff format --check .
       - run: uv run --all-extras pytest tests
+      # The installed package has its files in other places than the repository.
+      - run: uv build
+      - run: uv run --isolated --no-project --with dist/*.whl tooltrap scan p0001

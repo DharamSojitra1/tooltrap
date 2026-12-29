@@ -222,6 +222,19 @@ Do not publish these numbers:
   missing from `public.txt` is a holdout sample. A secret holdout needs new samples
   that are never pushed.
 
+## Package and weekly run
+
+- **The released package contains the dataset and the Docker files** in
+  `tooltrap/bundled/`. `_build_hook.py` adds them to releases only, because the scanner
+  images install ToolTrap too and must not contain the labels.
+- **An installed ToolTrap writes `results/` in the current folder.**
+- **Changing a scanner's code or Dockerfile makes its saved scans invalid.** That is why
+  `paths.py` sets the Docker folder from outside `docker_scanner.py`.
+- **`benchmark.yml` is off until launch,** because its logs and results are public. It runs
+  only if the repository variable `BENCHMARK_ENABLED` is `true`.
+- **The weekly run tests the newest versions, not the pinned ones.**
+  `scripts/update_scanners.py` changes the pins for that run and commits nothing.
+
 ## Cisco mcp-scanner
 
 Tested on 2026-12-26, version 4.8.9, installed with `uv tool`, outside the

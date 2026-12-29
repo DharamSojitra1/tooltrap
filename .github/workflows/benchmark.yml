@@ -1,0 +1,42 @@
+name: Weekly benchmark
+
+# Tests the newest scanner versions every Monday.
+#
+# Off until launch: logs and results of a public repository are public, and the scanner
+# teams must see their results first. To turn it on, add the repository variable
+# BENCHMARK_ENABLED with the value true (Settings > Secrets and variables > Actions).
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    if: vars.BENCHMARK_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --all-extras
+      - run: uv run --all-extras python scripts/update_scanners.py
+      # A new version may have a different report, which must not look like a miss.
+      - run: uv run --all-extras pytest tests/test_docker_scanners.py
+        env:
+          TOOLTRAP_DOCKER_TESTS: "1"
+      # llm-judge and cisco-llm are left out, because they need a key.
+      - run: uv run --all-extras tooltrap run --name weekly --workers 4
+      - name: Report
+        run: |
+          uv run --all-extras tooltrap report --name weekly > report.txt
+          { echo '```'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: results/weekly/results.json

@@ -2793,7 +2793,6 @@ name = "tooltrap"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "langgraph" },
     { name = "mcp", extra = ["cli"] },
     { name = "pydantic" },
     { name = "pyyaml" },
@@ -2814,7 +2813,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "langgraph", specifier = ">=1.3.6" },
     { name = "langgraph", marker = "extra == 'attacker'", specifier = ">=1.3.6" },
     { name = "litellm", marker = "extra == 'attacker'", specifier = ">=1.115.1" },
     { name = "mcp", extras = ["cli"], specifier = ">=1.0,<2.0" },

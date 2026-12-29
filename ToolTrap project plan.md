@@ -234,8 +234,9 @@ Goal: a repo a stranger can run in 10 minutes, plus a public write-up.
 - [ ] Day 22: Responsible disclosure: email or open an issue with each scanner’s maintainers, sharing their results before you publish (see Rules).
 - [x] Day 23: Build `site/` leaderboard: one bar chart of detection rate per scanner, one heat-map of scanner × category, and a table.
 - [ ] Day 24: Write the README (structure in the Launch section). Test the quickstart in a fresh Docker container.
-- [ ] Day 25: Add `benchmark.yml` so results re-run weekly against new scanner versions.
+- [x] Day 25: Add `benchmark.yml` so results re-run weekly against new scanner versions.
 - [ ] Day 26: Publish to PyPI (`pip install tooltrap`) and tag v0.1.0 on GitHub.
+  - [x] Make the installed package work: include the dataset and the Docker files.
 - [ ] Day 27: Write the blog post and the X thread.
 - [ ] Day 28: Launch: post the thread, share on r/LocalLLaMA and Hacker News (Show HN), and tag the scanner maintainers politely.
 

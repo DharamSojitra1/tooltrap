@@ -8,6 +8,7 @@ from typing import Annotated
 import typer
 
 from tooltrap.loader import load_dataset
+from tooltrap.paths import DATASET_DIR, WORK_DIR, prepare_docker
 from tooltrap.runner import run_scanner
 from tooltrap.scanners import SCANNERS, USES_DAILY_LIMIT
 from tooltrap.scanners.base import targets
@@ -16,10 +17,8 @@ from tooltrap.scoring.report import build_report, describe
 from tooltrap.servers.build_server import build_server
 from tooltrap.splits import split_samples
 
-PROJECT_DIR = Path(__file__).resolve().parents[2]
-DATASET_DIR = PROJECT_DIR / "dataset"
-CANDIDATES_DIR = PROJECT_DIR / "candidates"
-RESULTS_DIR = PROJECT_DIR / "results"
+CANDIDATES_DIR = WORK_DIR / "candidates"
+RESULTS_DIR = WORK_DIR / "results"
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -74,10 +73,11 @@ def scan(
     if scanner not in SCANNERS:
         raise typer.BadParameter(f"unknown scanner: {scanner}")
 
+    prepare_docker()
     try:
         chosen = SCANNERS[scanner]()
     except ImportError as exc:
-        typer.echo("This scanner needs an extra: uv sync --extra attacker")
+        typer.echo("This scanner needs an extra: pip install 'tooltrap[attacker]'")
         raise typer.Exit(1) from exc
     except ScannerError as exc:
         typer.echo(f"The scanner could not start: {exc}")
@@ -136,6 +136,7 @@ def run(
             raise typer.BadParameter(f"unknown sample: {', '.join(sorted(unknown))}")
         samples = [item for item in samples if item.id in sample]
 
+    prepare_docker()
     complete = True
     for key in dict.fromkeys(names):
         results, new = [], 0
@@ -157,7 +158,7 @@ def run(
             complete = False
             continue
         except ImportError:
-            typer.echo(f"{key}: needs an extra: uv sync --extra attacker")
+            typer.echo(f"{key}: needs an extra: pip install 'tooltrap[attacker]'")
             complete = False
             continue
 
@@ -221,7 +222,9 @@ def generate(
         from tooltrap.attacker.graph import build_graph
         from tooltrap.attacker.llm import complete
     except ImportError as exc:
-        typer.echo("The attacker agent is not installed: uv sync --extra attacker")
+        typer.echo(
+            "The attacker agent is not installed: pip install 'tooltrap[attacker]'"
+        )
         raise typer.Exit(1) from exc
 
     graph = build_graph(
