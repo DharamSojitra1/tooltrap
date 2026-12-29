@@ -1,6 +1,7 @@
 """Run a scanner in a new container for every scan."""
 
 import json
+import os
 import subprocess
 import threading
 import uuid
@@ -27,9 +28,17 @@ class ScannerError(RuntimeError):
 
 
 def _docker(
-    *args: str, stdin: str = "", timeout: float | None = None
+    *args: str,
+    stdin: str = "",
+    timeout: float | None = None,
+    secrets: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    """Run Docker. The exit code is not checked."""
+    """
+    Run Docker. The exit code is not checked.
+
+    Secrets become environment variables of the docker command, because its
+    arguments are visible to other programs.
+    """
 
     try:
         return subprocess.run(
@@ -40,6 +49,7 @@ def _docker(
             errors="replace",
             timeout=timeout,
             check=False,
+            env=os.environ | (secrets or {}),
         )
     except FileNotFoundError as exc:
         raise ScannerError("Docker is not installed") from exc
@@ -93,9 +103,13 @@ class DockerScanner(Scanner):
     command: str
     # Whether the scanner remembers tools and reports changes to them.
     detects_changes = False
+    # Only scanners that call an AI service need a network.
+    network = "none"
 
     def __init__(self) -> None:
         super().__init__()
+        # Environment variables for the container, such as API keys.
+        self.secrets: dict[str, str] = {}
         _build(self.image)
 
     def files(self) -> list[Path]:
@@ -137,7 +151,8 @@ class DockerScanner(Scanner):
                 "--rm",
                 "--interactive",
                 f"--name={name}",
-                "--network=none",
+                f"--network={self.network}",
+                *(f"--env={key}" for key in self.secrets),
                 "--cap-drop=ALL",
                 "--security-opt=no-new-privileges",
                 f"tooltrap-{self.image}",
@@ -146,23 +161,31 @@ class DockerScanner(Scanner):
                 self.script(target),
                 stdin=stdin,
                 timeout=TIMEOUT_SECONDS,
+                secrets=self.secrets,
             )
         except subprocess.TimeoutExpired as exc:
             # Stopping the client leaves the container running.
             _docker("kill", name)
             raise ScannerError(f"no result after {TIMEOUT_SECONDS} seconds") from exc
 
-        self.raw = result.stdout
+        # The output is saved, so a key must not be in it.
+        stdout, stderr = map(self._without_secrets, (result.stdout, result.stderr))
+        self.raw = stdout
         try:
-            report = first_json(result.stdout)
+            report = first_json(stdout)
         except ScannerError as exc:
             # Scanners also exit with an error code when they find something, so
             # the code only helps to explain a missing report.
-            self.raw += result.stderr
-            detail = f"exit code {result.returncode}: {result.stderr.strip()[-200:]}"
+            self.raw += stderr
+            detail = f"exit code {result.returncode}: {stderr.strip()[-200:]}"
             raise ScannerError(f"{exc} ({detail})") from exc
 
         return self.parse(report, target.tools)
+
+    def _without_secrets(self, text: str) -> str:
+        for secret in self.secrets.values():
+            text = text.replace(secret, "[removed]")
+        return text
 
 
 def require_all_tools(seen: list[str], tools: list[ToolDefinition]) -> None:

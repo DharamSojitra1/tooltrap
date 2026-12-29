@@ -13,7 +13,7 @@ import pytest
 
 from tooltrap.scanners import docker_scanner
 from tooltrap.scanners.base import ScanTarget
-from tooltrap.scanners.cisco import CiscoYara
+from tooltrap.scanners.cisco import LLM_MODEL, CiscoLLM, CiscoYara
 from tooltrap.scanners.credenzo import Credenzo, CredenzoLock
 from tooltrap.scanners.docker_scanner import ScannerError, first_json
 from tooltrap.scanners.ramparts import Ramparts
@@ -222,6 +222,52 @@ def test_the_container_gets_no_network_and_no_sample_id(fake):
     command, options = docker.calls[-1]
     assert "--network=none" in command
     assert "p9999" not in " ".join(command) + options["input"]
+
+
+CISCO_LLM_FAILED = {
+    "is_safe": False,
+    "findings": {
+        "llm_analyzer": {
+            "severity": "INFO",
+            "threat_names": ["unknown"],
+            "threat_summary": "LLM analysis did not complete for add: RateLimitError",
+        }
+    },
+}
+
+
+def test_a_failed_llm_analysis_is_not_a_detection(fake, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "secret-key")
+    fake(json.dumps(cisco_report(**CISCO_LLM_FAILED)))
+
+    result = CiscoLLM().scan(first())
+
+    assert result.status == "error"
+    assert "RateLimitError" in result.error
+
+
+def test_the_api_key_is_neither_an_argument_nor_saved(fake, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "secret-key")
+    docker = fake("using secret-key\n" + json.dumps(cisco_report()))
+
+    scanner = CiscoLLM()
+    result = scanner.scan(first())
+
+    command, options = docker.calls[-1]
+    assert result.status == "safe"
+    assert result.api_calls == 1
+    assert LLM_MODEL in result.scanner_version
+    assert "--network=bridge" in command
+    assert "--env=MCP_SCANNER_LLM_API_KEY" in command
+    assert "secret-key" not in " ".join(command) + scanner.raw
+    assert options["env"]["MCP_SCANNER_LLM_API_KEY"] == "secret-key"
+
+
+def test_the_llm_analyzer_needs_a_key(fake, monkeypatch):
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+
+    with pytest.raises(ScannerError, match="GROQ_API_KEY"):
+        CiscoLLM()
 
 
 def test_a_change_detector_sees_the_approved_version_first(fake):
