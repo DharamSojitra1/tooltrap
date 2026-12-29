@@ -23,8 +23,10 @@ class Record(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    # Changes when the scanner, its settings or the scanned tools change.
-    fingerprint: str
+    # Changes when the scanner or its settings change.
+    scanner_fingerprint: str
+    # Changes when the scanned tools change.
+    target_fingerprint: str
     scanned_at: datetime
     # Scans that share the computer are slower, so times are only comparable
     # between records with the same number.
@@ -44,8 +46,8 @@ class Progress:
     new: bool
 
 
-def fingerprint(scanner: Scanner, target: ScanTarget) -> str:
-    """Identify a scan by everything that can change its result."""
+def target_fingerprint(target: ScanTarget) -> str:
+    """Identify everything a scanner can see of a sample."""
 
     content: dict[str, Any] = asdict(target)
     # The id is only a name. Tools are models, which asdict leaves as they are.
@@ -54,7 +56,7 @@ def fingerprint(scanner: Scanner, target: ScanTarget) -> str:
         if content[key] is not None:
             content[key] = [tool.model_dump() for tool in content[key]]
 
-    text = json.dumps([scanner.fingerprint(), content], sort_keys=True)
+    text = json.dumps(content, sort_keys=True)
     return hashlib.sha256(text.encode()).hexdigest()
 
 
@@ -62,15 +64,15 @@ def record_path(run_dir: Path, scanner: str, target: ScanTarget) -> Path:
     return run_dir / scanner / f"{target.sample_id}-v{target.version}.json"
 
 
-def load_record(path: Path, expected: str) -> Record | None:
-    """Return a saved verdict if it still applies. Errors must be scanned again."""
+def load_record(path: Path, target: ScanTarget) -> Record | None:
+    """Return a saved scan, unless it is damaged or the sample has changed."""
 
     try:
         record = Record.model_validate_json(path.read_text(encoding="utf-8"))
     except (FileNotFoundError, ValidationError):
         return None
 
-    if record.fingerprint != expected or record.result.status == "error":
+    if record.target_fingerprint != target_fingerprint(target):
         return None
     return record
 
@@ -98,29 +100,34 @@ def run_scanner(
     """
 
     scanner = create()
+    identity = scanner.fingerprint()
     workers = min(workers, scanner.max_workers or workers)
-    todo: list[tuple[ScanTarget, str]] = []
+    todo: list[ScanTarget] = []
     saved: list[ScanResult] = []
 
     for sample in samples:
         for target in targets(sample):
-            expected = fingerprint(scanner, target)
-            record = load_record(record_path(run_dir, name, target), expected)
-            if record:
+            record = load_record(record_path(run_dir, name, target), target)
+            if (
+                record
+                and record.scanner_fingerprint == identity
+                and record.result.status != "error"
+            ):
                 saved.append(record.result)
             else:
-                todo.append((target, expected))
+                todo.append(target)
 
     total = len(saved) + len(todo)
     for done, result in enumerate(saved, 1):
         yield Progress(name, done, total, result, new=False)
 
-    def scan(target: ScanTarget, expected: str) -> ScanResult:
+    def scan(target: ScanTarget) -> ScanResult:
         # A scanner keeps the state of its last scan, so threads cannot share one.
         own = create()
         result = own.scan(target)
         record = Record(
-            fingerprint=expected,
+            scanner_fingerprint=identity,
+            target_fingerprint=target_fingerprint(target),
             scanned_at=datetime.now(UTC),
             workers=workers,
             result=result,
@@ -140,7 +147,7 @@ def run_scanner(
             while errors < MAX_ERRORS_IN_A_ROW and len(running) < workers:
                 if (job := next(waiting, None)) is None:
                     break
-                running.add(pool.submit(scan, *job))
+                running.add(pool.submit(scan, job))
             if not running:
                 return
 

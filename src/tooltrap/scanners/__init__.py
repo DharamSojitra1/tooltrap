@@ -17,3 +17,6 @@ SCANNERS: dict[str, Callable[[], Scanner]] = {
     "credenzo": Credenzo,
     "credenzo-lock": CredenzoLock,
 }
+
+# The others only read tool definitions, so they cannot find output injections.
+READS_OUTPUTS = {"regex", "llm-judge"}

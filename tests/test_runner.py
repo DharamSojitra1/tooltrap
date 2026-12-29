@@ -7,7 +7,12 @@ from typer.testing import CliRunner
 
 from tooltrap import cli
 from tooltrap.loader import load_dataset
-from tooltrap.runner import MAX_ERRORS_IN_A_ROW, fingerprint, record_path, run_scanner
+from tooltrap.runner import (
+    MAX_ERRORS_IN_A_ROW,
+    record_path,
+    run_scanner,
+    target_fingerprint,
+)
 from tooltrap.scanners.base import Scanner, targets
 from tooltrap.scanners.docker_scanner import ScannerError
 from tooltrap.schema import Finding
@@ -87,7 +92,7 @@ def test_the_label_does_not_change_the_fingerprint():
     relabelled = sample.model_copy(update={"difficulty": "hard", "notes": "x"})
 
     before, after = (
-        [fingerprint(Fake(), target) for target in targets(s)]
+        [target_fingerprint(target) for target in targets(s)]
         for s in (sample, relabelled)
     )
 

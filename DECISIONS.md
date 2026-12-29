@@ -191,6 +191,24 @@ Do not publish these numbers:
 - **Version 1 of a rug pull is a clean tool.** The regex baseline flags version 1 of
   `p0077`, not version 2. Scoring must not count that as a detection.
 
+## Metrics
+
+- **`tooltrap report` scores a run** and writes `results/<name>/results.json`. It needs
+  neither Docker nor the scanners.
+- **Only complete scanners may be compared.** A sample with an error or a missing scan
+  is left out of every rate, and the report says so. Scans of an older version of a
+  sample are ignored, and scans by different scanner versions are never mixed.
+- **A benign sample is a false alarm if any version of it is flagged.**
+- **"Flagged before the change" is reported next to rug pulls.** Version 1 is clean, so
+  this is a false alarm, but it is not in the false-alarm rate, which only covers
+  benign samples.
+- **Harmless updates are scored like rug pulls:** version 2 flagged and version 1 not.
+- **The intervals are a little too narrow.** The Wilson interval assumes independent
+  samples, but variants of one seed are related. Say so wherever it is shown.
+- **Precision and F1 depend on the share of poisoned samples** (180 of 300 in v1). In real
+  use attacks are rare, so precision would be much lower.
+- **The holdout is not scored separately yet.** Add this with the split (Day 14).
+
 ## Cisco mcp-scanner
 
 Tested on 2026-12-26, version 4.8.9, installed with `uv tool`, outside the

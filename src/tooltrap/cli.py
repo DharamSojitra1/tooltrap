@@ -12,6 +12,7 @@ from tooltrap.runner import run_scanner
 from tooltrap.scanners import SCANNERS
 from tooltrap.scanners.base import targets
 from tooltrap.scanners.docker_scanner import ScannerError
+from tooltrap.scoring.report import build_report, describe
 from tooltrap.servers.build_server import build_server
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
@@ -95,6 +96,13 @@ def scan(
         raise typer.Exit(1)
 
 
+def _run_dir(name: str) -> Path:
+    # A path could write outside results/.
+    if name in ("", ".", "..") or Path(name).name != name:
+        raise typer.BadParameter("the name must be a plain folder name")
+    return RESULTS_DIR / name
+
+
 @app.command()
 def run(
     scanner: Annotated[
@@ -116,12 +124,10 @@ def run(
     daily limit. Scans that are already saved are not repeated.
     """
 
+    run_dir = _run_dir(name)
     names = scanner or [key for key in SCANNERS if key != "llm-judge"]
     if unknown := set(names) - set(SCANNERS):
         raise typer.BadParameter(f"unknown scanner: {', '.join(sorted(unknown))}")
-    # A path could write outside results/.
-    if name in ("", ".", "..") or Path(name).name != name:
-        raise typer.BadParameter("the name must be a plain folder name")
 
     samples = load_dataset(DATASET_DIR)
     if sample:
@@ -134,9 +140,7 @@ def run(
         results, new = [], 0
         total = None
         try:
-            for step in run_scanner(
-                key, SCANNERS[key], samples, RESULTS_DIR / name, workers
-            ):
+            for step in run_scanner(key, SCANNERS[key], samples, run_dir, workers):
                 results.append(step.result)
                 total = step.total
                 if not step.new:
@@ -171,10 +175,31 @@ def run(
             )
         )
 
-    typer.echo(f"Results: {RESULTS_DIR / name}")
+    typer.echo(f"Results: {run_dir}")
     if not complete:
         typer.echo("Not complete. Run the same command again to continue.")
         raise typer.Exit(1)
+
+
+@app.command()
+def report(
+    name: Annotated[str, typer.Option(help="Folder in results/.")] = "practice",
+) -> None:
+    """Score the saved scans of a run and write results.json next to them."""
+
+    run_dir = _run_dir(name)
+    if not run_dir.is_dir():
+        raise typer.BadParameter(f"there is no run named {name}")
+
+    result, problems = build_report(run_dir, load_dataset(DATASET_DIR))
+    for key, scanner in result.scanners.items():
+        typer.echo(describe(key, scanner) + "\n")
+    for key, problem in problems.items():
+        typer.echo(f"{key}: not scored, {problem}. Use `tooltrap run` first.")
+
+    path = run_dir / "results.json"
+    path.write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    typer.echo(f"Saved {path}")
 
 
 @app.command()
