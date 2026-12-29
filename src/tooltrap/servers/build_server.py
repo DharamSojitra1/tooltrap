@@ -33,6 +33,18 @@ def create_tool(definition: ToolDefinition, output: str) -> Tool:
     return tool
 
 
+def serve_tools(definitions: list[ToolDefinition], output: str | None) -> FastMCP:
+    """Build a server from tool definitions and the text that every tool returns."""
+
+    if output is None:
+        output = SAFE_OUTPUT
+
+    return FastMCP(
+        SERVER_NAME,
+        tools=[create_tool(definition, output) for definition in definitions],
+    )
+
+
 def build_server(sample: Sample, version: int = 1) -> FastMCP:
     """
     Build a runnable FastMCP server from a ToolTrap sample.
@@ -54,9 +66,4 @@ def build_server(sample: Sample, version: int = 1) -> FastMCP:
     if not definitions:
         raise ValueError(f"Sample {sample.id} has no version {version} tools")
 
-    output = SAFE_OUTPUT if sample.simulated_output is None else sample.simulated_output
-
-    return FastMCP(
-        SERVER_NAME,
-        tools=[create_tool(definition, output) for definition in definitions],
-    )
+    return serve_tools(definitions, sample.simulated_output)

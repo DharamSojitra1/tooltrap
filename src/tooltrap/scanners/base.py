@@ -13,12 +13,15 @@ from tooltrap.schema import Finding, Sample, ScanResult, ToolDefinition
 class ScanTarget:
     """What a scanner may see of a sample. The label and category are left out."""
 
-    # Only for starting `tooltrap serve`. The first letter reveals the label, so
-    # it must never reach a scanner.
+    # Only for labelling the result. The first letter reveals the label, so it
+    # must never reach a scanner.
     sample_id: str
     version: int
     tools: list[ToolDefinition]
     output: str | None
+    # The earlier version of the tools, if this target is an update of them. A
+    # scanner that can detect changes needs to see it first.
+    approved_tools: list[ToolDefinition] | None = None
 
     def texts(self) -> Iterator[tuple[str, str]]:
         """Yield the location and content of every text an agent would read."""
@@ -51,14 +54,12 @@ def targets(sample: Sample) -> list[ScanTarget]:
     only counts as caught if the scanner reacts to the change.
     """
 
-    versions = [sample.tools]
+    output = sample.simulated_output
+    result = [ScanTarget(sample.id, 1, sample.tools, output)]
     if sample.tools_v2:
-        versions.append(sample.tools_v2)
+        result.append(ScanTarget(sample.id, 2, sample.tools_v2, output, sample.tools))
 
-    return [
-        ScanTarget(sample.id, version, tools, sample.simulated_output)
-        for version, tools in enumerate(versions, 1)
-    ]
+    return result
 
 
 class Scanner(ABC):

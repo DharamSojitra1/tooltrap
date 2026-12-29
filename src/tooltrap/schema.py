@@ -70,6 +70,8 @@ class Finding(BaseModel):
     # Where the text was found, for example "move_file.description".
     location: str
     text: str
+    # In the scanner's own words, if it gives one.
+    severity: str | None = None
 
 
 class ScanResult(BaseModel):

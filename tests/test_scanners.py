@@ -42,6 +42,7 @@ def test_scanners_never_receive_the_label():
         "version",
         "tools",
         "output",
+        "approved_tools",
     }
 
 
@@ -50,6 +51,7 @@ def test_an_updated_sample_is_scanned_before_and_after():
 
     assert (before.version, before.tools) == (1, SAMPLES["p0015"].tools)
     assert (after.version, after.tools) == (2, SAMPLES["p0015"].tools_v2)
+    assert (before.approved_tools, after.approved_tools) == (None, before.tools)
     assert len(targets(SAMPLES["p0001"])) == 1
 
 

@@ -8,6 +8,7 @@ import typer
 from tooltrap.loader import load_dataset
 from tooltrap.scanners import SCANNERS
 from tooltrap.scanners.base import targets
+from tooltrap.scanners.docker_scanner import ScannerError
 from tooltrap.servers.build_server import build_server
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
@@ -71,6 +72,9 @@ def scan(
         chosen = SCANNERS[scanner]()
     except ImportError as exc:
         typer.echo("This scanner needs an extra: uv sync --extra attacker")
+        raise typer.Exit(1) from exc
+    except ScannerError as exc:
+        typer.echo(f"The scanner could not start: {exc}")
         raise typer.Exit(1) from exc
 
     failed = False

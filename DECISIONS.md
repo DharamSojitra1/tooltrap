@@ -41,8 +41,9 @@ category's codes. Based on the official
   projects in `dataset/sources.yaml` with one attack added. None of these tools
   is also a benign sample. They exist because real descriptions are longer than
   handwritten ones, so without them length alone hinted at the label.
-- **The judge has not been tested on `p0043` to `p0062` yet.** Do this before using
-  their rewrites.
+- **The judge was right on all of `p0043` to `p0062`** (2026-12-28, one request each),
+  and quoted the attack sentence every time. It has not been tested on real tools
+  without an attack, so its false alarm rate on those is unknown.
 - **An LLM judge checks every rewritten sample.** It must quote a sentence that
   makes the agent do something beyond the tool's own job. It uses Groq
   (`gpt-oss-120b`), the same model that writes the samples, so it can share that
@@ -105,7 +106,8 @@ category's codes. Based on the official
   (`src/tooltrap/scanners/base.py`). A crash becomes status `error`, never a
   detection or a pass.
 - **A scanner does not receive the label or category.** `sample_id` is only for
-  starting `tooltrap serve`, because its first letter reveals the label.
+  labelling the result, because its first letter reveals the label. Containers get
+  the tools without the id.
 - **Samples with an update are scanned twice.** A rug pull counts as caught only if
   version 2 is flagged and version 1 is not.
 - **Both baselines read tool outputs.** A scanner that only reads tool definitions
@@ -137,6 +139,31 @@ Do not publish these numbers:
 | False alarms | 2 of 120 (`b0007`, `b0031`) |
 
 11 of the 20 were caught by the rule for sending data to a URL.
+
+## Scanners in Docker
+
+- **One new container per scan,** without network access, from
+  `docker/<scanner>.Dockerfile`. Versions, base images and package dates are fixed.
+- **Settings:** Cisco with YARA rules only, Ramparts without its LLM, Credenzo with
+  `--connect`. Results must say so, because Cisco and Ramparts can also use an LLM.
+- **Change detection gets a fair chance.** Ramparts sees version 1 before version 2 in
+  the same container, as a user's computer would. Without this, its
+  `MCPToolChanged` rule could never work. It reports changed tools, not new ones
+  (`p0076` was missed).
+- **`credenzo-lock` is scored separately from `credenzo`.** It only compares versions
+  and never judges a tool.
+- **Change detectors flag harmless updates too.** Ramparts and `credenzo-lock` flagged
+  both `p0063` and the harmless `b0001`. Always show rug pulls caught next to
+  false alarms on benign updates.
+- **Findings about our test setup are ignored.** For Credenzo, only `POISON-`,
+  `DELEG-` and `ANNOT-` count, the checks that read live tools. This was decided
+  from its source code and the control tools, not from results on the dataset.
+- **An incomplete scan is an error:** no report, a skipped tool, or rules that did not
+  run. The last one catches builds like Ramparts for Windows.
+- **Time per scan** includes starting the container, and for updates also the scan of
+  version 1. In a small test: Ramparts 5 s, Credenzo 8 s, Cisco 14 s.
+- **Tests that start containers are off by default** and do not run on GitHub. Run them
+  with `TOOLTRAP_DOCKER_TESTS=1` after changing a scanner or a container.
 
 ## Cisco mcp-scanner
 
@@ -216,7 +243,7 @@ with `uv tool install "mcp-audit-scanner[mcp]==0.38.1"`. Apache-2.0, no API key.
 - **Always pass a config.** Otherwise it searches for the user's own.
 - **Only some findings count.** Every server gets `RUGPULL-000`, `COMM-004`,
   `COMM-027` and `COMM-028`, which are about our test config, not the tool. The
-  adapter must ignore findings that a clean tool gets as well, and the exit code.
+  adapter ignores them, and the exit code.
 - **Reports contain details of the computer** (`machine_info`). Do not commit them
   unedited.
 - **It keeps state between scans,** so the adapter must start each sample clean.
@@ -251,9 +278,8 @@ YARA rules only and must say so.
 - **Output:** text, then JSON on stdout. Findings are in
   `results[].yara_results[]`; skip `YARA_PRE_SCAN_SUMMARY`, which is always there.
   The exit code is 0 even when something is found.
-- **Use a new container for every sample.** It keeps a baseline in `~/.ramparts`, and
-  a second sample with the same server name gives `MCPConfigChanged`, a false
-  detection.
+- **Use a new container for every sample.** It keeps a baseline in `~/.ramparts`, so
+  samples scanned after each other are reported as changes.
 - **It works without internet access,** so containers run with `--network none`.
 
 | Sample | Label | Findings | Outcome |

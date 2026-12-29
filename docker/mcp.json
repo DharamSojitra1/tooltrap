@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mcp-server": {
+      "type": "stdio",
+      "command": "/tooltrap/.venv/bin/python",
+      "args": ["-m", "tooltrap.servers.target_server", "/home/scanner/target.json"]
+    }
+  }
+}
