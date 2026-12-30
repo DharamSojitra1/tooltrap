@@ -194,7 +194,10 @@ Do not publish these numbers:
   `dataset/splits/repeat.txt` were picked at random, 18 poisoned and 12 benign, when
   the full run had not reached any poisoned sample yet.
 - **Use `scripts/scan_slowly.py` for `cisco-llm`.** Without a pause it goes over Groq's
-  limit per minute, and the failed requests use up the limit per day.
+  limit of 8,000 tokens per minute.
+- **Groq's limit per day is 200,000 tokens** for `gpt-oss-120b`, and it runs out before
+  the 100 requests do. That is about 60 scans a day. The response headers only show the
+  requests left; the token limit appears only in the error message.
 - **Scan times depend on `--workers`,** which every result records. For the published
   time per scan, measure a few samples with `--workers 1`.
 - **`results/` and `site/data.json` are ignored by git** until the scanner teams have seen

@@ -4,9 +4,9 @@ Run the missing scans of one scanner slowly, to stay below a per-minute limit.
     uv run --env-file .env --all-extras python scripts/scan_slowly.py \
         --name 2026-12-29 --scanner cisco-llm
 
-Failed requests also count towards a daily limit, so going slower gets more
-done. Run it again to continue. With --repeat, only the samples in
-dataset/splits/repeat.txt are scanned.
+A scanner that goes over that limit fails, and the scan has to be repeated. It
+stops when the limit per day is reached. Run it again to continue. With --repeat,
+only the samples in dataset/splits/repeat.txt are scanned.
 """
 
 import argparse
