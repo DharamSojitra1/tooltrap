@@ -127,7 +127,9 @@ category's codes. Based on the official
   dataset, so they are not fully blind. Do not add rules for missed samples.
 - **The LLM judge baseline has its own plain prompt.** The attacker's judge was
   improved on ToolTrap samples, so reusing its prompt would be unfair.
-- **The LLM judge has not been run with a real model yet**, only with fake replies in
+- **The LLM judge is not part of the v0.1 results** (decided 2026-12-30). It needs a
+  local model or several more days of a free daily limit, so it moves to v0.2.
+- **It has not been run with a real model yet**, only with fake replies in
   tests. Set `TOOLTRAP_JUDGE_MODEL` to a different model from the one that writes
   the samples. Its scan time includes waiting for the request limit, so do not
   report that time as the model's speed.
@@ -186,6 +188,13 @@ Do not publish these numbers:
   scanner stops after 5 errors in a row, for example when a daily limit is reached.
 - **`llm-judge` and `cisco-llm` only run when named,** because they use up a daily limit.
   They run one scan at a time.
+- **`cisco-llm` gets one full run and two repeats on 30 samples** (decided 2026-12-30),
+  not three full runs, which would take about 10 days of Groq's free limit. Results
+  must say so and give the range over the three runs. The 30 public samples in
+  `dataset/splits/repeat.txt` were picked at random, 18 poisoned and 12 benign, when
+  the full run had not reached any poisoned sample yet.
+- **Use `scripts/scan_slowly.py` for `cisco-llm`.** Without a pause it goes over Groq's
+  limit per minute, and the failed requests use up the limit per day.
 - **Scan times depend on `--workers`,** which every result records. For the published
   time per scan, measure a few samples with `--workers 1`.
 - **`results/` and `site/data.json` are ignored by git** until the scanner teams have seen

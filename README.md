@@ -53,7 +53,7 @@ samples were made and checked.
 | Name | What it is |
 | --- | --- |
 | `regex` | Baseline: rules from published attacks |
-| `llm-judge` | Baseline: asks an LLM one plain question. Needs an API key |
+| `llm-judge` | Baseline: asks an LLM one plain question. Needs an API key. Not in the v0.1 results |
 | `cisco` | [Cisco mcp-scanner](https://github.com/cisco-ai-defense/mcp-scanner) with its YARA rules |
 | `cisco-llm` | The same scanner with its LLM analyzer. Needs an API key |
 | `ramparts` | [Ramparts](https://github.com/highflame-ai/ramparts) without its LLM |

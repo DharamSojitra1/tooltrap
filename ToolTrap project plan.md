@@ -224,8 +224,15 @@ Goal: a results table you trust.
 - [x] Day 17: Write `runner.py`: every scanner × every sample, cache raw output, record time and API calls per sample.
 - [x] Day 18: Write `metrics.py` and `test_metrics.py` (test on a tiny hand-made example where you know the answer).
 - [ ] Day 19: Full run. Produce `results/<date>/results.json`.
+  - [x] Regex, Cisco YARA, Ramparts, Credenzo and its lock file: 330 scans each.
+  - [ ] Cisco with its LLM: running, limited by Groq's free daily limit.
+  - The LLM judge moves to v0.2.
 - [ ] Day 20: Error analysis in the notebook: for each scanner, which categories it misses, 5 example misses, 5 false alarms, and why.
+  - [x] The five complete scanners.
+  - [ ] Cisco with its LLM.
 - [ ] Day 21: Sanity check: re-run once, confirm numbers match. If a scanner is non-deterministic, run 3 times and report the range.
+  - [x] The five complete scanners: second run, no differences.
+  - [ ] Cisco with its LLM: two repeats on the 30 samples in `dataset/splits/repeat.txt`.
 
 ### Week 4: Polish and launch
 
